@@ -18,6 +18,12 @@ export default defineConfig({
 	site: SITE,
 	base: BASE,
 	integrations: [mdx(), sitemap()],
+	// 项目不使用 astro:assets 的图片优化（图片都在 public/ 原样提供），
+	// 关掉 sharp 图像服务：构建不依赖平台原生二进制，CI 上不会因
+	// lock 里只有 win32 版 sharp 而失败。
+	image: {
+		service: { entrypoint: 'astro/assets/services/noop' },
+	},
 	// 代码块跟随站点主题：浅色用 github-light（亮底不吃纸张），
 	// 深色仍用 github-dark。背景色由 CSS 统一覆盖为纸面令牌。
 	markdown: {
