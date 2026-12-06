@@ -1,0 +1,65 @@
+---
+import { AUTHOR, SOCIAL_LINKS } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+const today = new Date();
+---
+
+<footer>
+	<div class="foot-links">
+		<a class="foot-home" href="/" aria-label="回到书本首页">← 回到首页（书本）</a>
+		<span aria-hidden="true">·</span>
+		<a href="/about">关于</a>
+		<span aria-hidden="true">·</span>
+		<a href="/now">此刻</a>
+		<span aria-hidden="true">·</span>
+		<a href="/terminal">终端</a>
+		<span aria-hidden="true">·</span>
+		<a href="/blog">全部文章</a>
+		<a class="to-top" href="#" aria-label="回到顶部">↑ 回到顶部</a>
+	</div>
+	<div class="social-links">
+		{
+			SOCIAL_LINKS.map((link) => (
+				<a href={link.href} target="_blank" rel="noopener noreferrer">
+					{link.label}
+				</a>
+			))
+		}
+	</div>
+	<p class="foot-copy">&copy; {today.getFullYear()} {AUTHOR} · 保留所有权利</p>
+</footer>
+
+<!-- 书外页：主题开关固定视口右上；书内页由 BookSpread 在 overlay 层单独提供 inBook 版 -->
+<ThemeToggle />
+<style>
+	footer {
+		padding: 2em 1em 3em 1em;
+		background: var(--bg-soft);
+		border-top: 1px solid var(--line);
+		color: var(--text-faint);
+		text-align: center;
+	}
+	.foot-links { display: flex; gap: 0.55em; justify-content: center; flex-wrap: wrap; align-items: center; font-size: 0.86em; }
+	.foot-links a { text-decoration: none; color: var(--text-dim); }
+	.foot-links span { color: var(--line); }
+	.social-links { display: flex; justify-content: center; gap: 1em; margin-top: 1em; }
+	.social-links a { text-decoration: none; color: var(--text-faint); font-size: 0.9em; }
+	.foot-copy { margin: 1.2em 0 0; font-size: 0.8em; }
+	.to-top, .foot-home { display: inline-block; margin-left: 0.5em; color: var(--text-dim); text-decoration: none; }
+	.to-top:hover,
+	.foot-home:hover,
+	.foot-links a:hover,
+	.social-links a:hover {
+		color: var(--signal);
+		animation: footer-bounce 0.55s cubic-bezier(0.28, 0.84, 0.42, 1) both;
+	}
+	@keyframes footer-bounce {
+		0% { transform: translateY(0); }
+		45% { transform: translateY(-7px) scale(1.04); }
+		75% { transform: translateY(2px) scale(0.99); }
+		100% { transform: translateY(0) scale(1); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.to-top:hover, .foot-home:hover, .foot-links a:hover, .social-links a:hover { animation: none; }
+	}
+</style>

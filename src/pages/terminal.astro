@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import OuterPage from '../layouts/OuterPage.astro';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const postsData = posts.map((p) => ({
+	id: p.id,
+	title: p.data.title,
+	description: p.data.description,
+	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+	url: `/blog/${p.id}/`,
+}));
+---
+
+<OuterPage title="终端" description="一个能回应你的互动终端。" current="/terminal" posts={postsData}>
+	<div class="outer-head">
+		<h1>一个能回应你的终端</h1>
+		<p class="typing-line"><span class="cursor"></span></p>
+	</div>
+
+	<section class="term-wrap reveal">
+		<div class="term-heading">
+			<span class="kicker">// INTERACTIVE · 试试和我对话</span>
+			<p>敲命令列出文章、让我记住你、甚至切换主题。这不是装饰。</p>
+		</div>
+		<div class="terminal">
+			<div class="term-bar">
+				<span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+				<span class="ttitle">guest@blog — bash</span>
+				<span class="tlive">可交互</span>
+			</div>
+			<div id="term-output">
+				<div class="term-line term-accent">你好！我是这个博客的主人 👋</div>
+				<div class="term-line">敲 <strong>help</strong> 看看能做什么，或者点下面的快捷按钮。</div>
+			</div>
+			<form class="term-form" id="term-form" autocomplete="off">
+				<span class="prompt"><span id="term-name">guest@blog</span>:~$</span>
+				<input id="term-input" type="text" placeholder="输入命令，例如 help" aria-label="终端命令输入" />
+			</form>
+			<div class="quick-cmds">
+				<button type="button" data-cmd="help">help</button>
+				<button type="button" data-cmd="ls">ls</button>
+				<button type="button" data-cmd="whoami">whoami</button>
+				<button type="button" data-cmd="theme light">theme light</button>
+				<button type="button" data-cmd="quote">quote</button>
+				<button type="button" data-cmd="sudo">sudo</button>
+			</div>
+		</div>
+		<p class="term-dim" style="margin-top:1.2rem">
+			记忆只保存在你自己的浏览器里（localStorage），不会上传到任何地方。
+		</p>
+	</section>
+</OuterPage>

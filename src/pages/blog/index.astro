@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import OuterPage from '../../layouts/OuterPage.astro';
+import StarDial from '../../components/StarDial.astro';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const starPosts = posts.map((p) => ({
+	href: `/blog/${p.id}/`,
+	title: p.data.title,
+	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
+}));
+const postsData = posts.map((p) => ({
+	id: p.id,
+	title: p.data.title,
+	description: p.data.description,
+	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+	url: `/blog/${p.id}/`,
+}));
+---
+
+<OuterPage
+	title="文章"
+	description="写下来的，才算真正想清楚。"
+	current="/blog"
+	posts={postsData}
+	starmap={true}
+>
+	<div class="outer-head">
+		<h1>文章星野</h1>
+		<p class="typing-line">这些文章散落在星雾里，一闪一闪<span class="cursor"></span></p>
+	</div>
+
+	<StarDial posts={starPosts} label="全部文章星野" />
+</OuterPage>

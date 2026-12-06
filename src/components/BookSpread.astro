@@ -1,0 +1,328 @@
+---
+// 常驻书本：书不再是播完就消失的开场动画，而是页面本身。
+// 一层摊开的跨页 —— 左页卷首序言，右页目录（全量文章、页内滚动）；
+// 右下「翻开这一页」翻到下一页：书压暗退为背景，星野立体浮于其上，星雾从书缝聚成星盘。
+// 控件放 overlay 层，不参与右页 3D 翻起、不参与星盘态压暗，两态常驻可点。
+//
+// 本期实现（Must）：封面书壳 = 实体六面体精装书（Q1 厚重主导 / Q2 典籍语汇），
+// 常驻于纸页之下（z 5），与摊开双页共享尺寸基准与中缝；
+// scripts/book-timeline.ts 用一条时间轴编排「落定 → 掠射光 → 封面翻开(双面)
+// → 双页原地浮现 → 暗场退去」，封面全程可观测、展开与展示页连贯。
+// 封面启封后露出的右半页（.bkcv-endpaper）与摊开书右页同源渲染 posts：
+// 翻开瞬间看到的即是目录内容；纸页原地淡显后由可交互目录接管，同一份目录逐渐变实。
+// 书内展示层统一典籍/星象语汇（Q14）：保留「星图」中文名，去掉仪器代号 / 坐标读数类标识。
+import '../styles/book-cover.css';
+import StarDial from './StarDial.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { AUTHOR } from '../consts';
+
+interface Props {
+	posts: { href: string; title: string; date: string }[];
+}
+const { posts } = Astro.props;
+const folio = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<!-- 状态锚点：无 JS 时由 <a href="#..."> + CSS :target 控制两态 -->
+<i id="toc-view" class="bk-anchor" aria-hidden="true"></i>
+<i id="stars-view" class="bk-anchor" aria-hidden="true"></i>
+
+<div id="book" class="bk-book">
+	<!-- 星雾画布：书缝 → 星野，仅在星盘态激活 -->
+	<canvas id="star-mist" class="bk-mist" aria-hidden="true"></canvas>
+
+	<!-- 开场拦截层：无按钮、无字样，只保留「点击任意处可跳过」与 4s 安全兜底；
+	     暗场独立成层（z 2），只渐隐背景、不遮住封面书壳。封面书壳是下面独立的常驻层。 -->
+	<div class="bkcv-veil" id="bkcv-veil"></div>
+
+	<div class="bk-intro" id="bk-intro"></div>
+
+	<!-- 常驻书壳：实体精装书。落定 → 掠射光 → 前封面启封 → 双页原地浮现 → 暗场退去。
+	     本层自始至终在纸页之下（z 5），封面从合拢、翻开到摊平全程可观测；
+	     与 .bk-spread 共享同一尺寸基准与中缝，是同一本书连续展开，而非两套独立 DOM。
+	     DOM 常驻（不 remove）；无 JS 时开场层不显示，直接落到摊开的双页静态帧。 -->
+	<div class="bkcv-stage" id="bkcv-stage" aria-hidden="true">
+		<!-- 晨光观星台：书的场所。天空 + 拱窗框 + 三层流云 + 双星轨环 + 斜射天光 + 书案。
+		     纯 CSS 分层与 keyframes，位于书壳之下（z 0）；只动 transform / opacity，
+		     不引入 WebGL、不挂指针视差 —— 书体从落定到终态始终一动不动。
+		     关键尺寸约束：书为 min(1180px,94vw) × min(78vh,720px) 且不透明，
+		     故天空铺满视口、窗框/星轨/云一律做到**大于书**，让它们从书四周露出可见带，
+		     否则整层会被书页完全压住（上一版窗 1090px 窄于书 1180px 即因此不可见）。 -->
+		<div class="bkcv-scenery" aria-hidden="true">
+			<div class="bkcv-sky"></div>
+			<div class="bkcv-window">
+				<div class="bkcv-window-arch"></div>
+				<div class="bkcv-mullion bkcv-mullion-v"></div>
+				<div class="bkcv-mullion bkcv-mullion-h"></div>
+			</div>
+			<div class="bkcv-cloud bkcv-cloud-1"></div>
+			<div class="bkcv-cloud bkcv-cloud-2"></div>
+			<div class="bkcv-cloud bkcv-cloud-3"></div>
+			<div class="bkcv-orbit bkcv-orbit-1"></div>
+			<div class="bkcv-orbit bkcv-orbit-2"></div>
+			<div class="bkcv-sunbeam"></div>
+			<div class="bkcv-motes"></div>
+			<div class="bkcv-desk"></div>
+		</div>
+
+		<div class="bkcv-ambient"></div>
+		<div class="bkcv-floor"></div>
+
+		<div class="bkcv-rig" id="bkcv-rig">
+				<div class="bkcv-contact c3"></div>
+				<div class="bkcv-contact c2"></div>
+				<div class="bkcv-contact c1"></div>
+
+				<div class="bkcv-scene">
+					<div class="bkcv-book" id="bkcv-book">
+						<!-- 环衬右半页 = 目录：合拢书正好占摊开书的右半页，故封面启封后
+						     露出的内容页与 .bk-page-right 同源（同一 posts）、同配色、同排版
+						     （直接复用 .bk-page-* / .bk-toc-* 全局类）。翻开瞬间右页即渲染目录；
+						     纸页原地淡显后由真实可交互目录接管，形成「同一份目录逐渐变实」。
+						     本层 aria-hidden 且在纸页之下，只放纯文本，不放链接 / 可聚焦元素。 -->
+						<div class="bkcv-endpaper">
+							<div class="bk-page-inner bk-page-inner-toc">
+								<header class="bk-page-head">
+									<span class="bk-kicker">目录 · 卷目</span>
+									<span class="bk-folio">全 {posts.length} 篇</span>
+								</header>
+								<div class="bk-toc-scroll">
+									<ol class="bk-toc">
+										{posts.map((p, i) => (
+											<li>
+												<span class="bk-toc-row">
+													<span class="bk-toc-no">{folio(i)}</span>
+													<span class="bk-toc-title">{p.title}</span>
+													<span class="bk-toc-dots" aria-hidden="true"></span>
+													<span class="bk-toc-page">{folio(i)}</span>
+												</span>
+												<span class="bk-toc-date">{p.date}</span>
+											</li>
+										))}
+									</ol>
+								</div>
+								<footer class="bk-page-foot">
+									<span>按序号 · 由近及远</span>
+									<span class="bk-foot-mark">❖</span>
+								</footer>
+							</div>
+						</div>
+
+						<!-- 书芯：右侧页口（含书口星图喷绘）与底部书口 -->
+						<div class="bkcv-edge-right"></div>
+						<div class="bkcv-edge-bottom"></div>
+						<div class="bkcv-headband hb-top"></div>
+						<div class="bkcv-headband hb-bot"></div>
+
+						<!-- 圆脊：月牙弧面 + 起脊凸起带 + 竖排索书号 -->
+						<div class="bkcv-spine">
+							<span class="bkcv-spine-band b1"></span>
+							<span class="bkcv-spine-band b2"></span>
+							<span class="bkcv-spine-band b3"></span>
+							<span class="bkcv-spine-label">EX LIBRIS · 卷一</span>
+							<span class="bkcv-spine-mark"></span>
+						</div>
+
+						<!-- 书签带 -->
+						<div class="bkcv-ribbon"></div>
+
+					<!-- 前封面：绕书脊（＝摊开书的中缝）启封。
+					     双面页片 —— 正面是布面烫印，翻过 90° 后由背面环衬接管；
+					     封面从合拢、翻开到摊平全程留在场上，不再中途消失。 -->
+					<div class="bkcv-cover" id="bkcv-cover">
+						<div class="bkcv-cover-face front">
+						<svg class="bkcv-grain" preserveAspectRatio="none" aria-hidden="true">
+								<filter id="bkcvGrainF"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" /></filter>
+								<rect width="100%" height="100%" filter="url(#bkcvGrainF)" />
+							</svg>
+							<div class="bkcv-hinge"></div>
+
+							<!-- 盲压同心弧（星图仪刻度）：双投影做凹槽，掠射光下才显现 -->
+							<svg class="bkcv-rings" viewBox="0 0 620 620" aria-hidden="true">
+								<circle class="base" cx="310" cy="310" r="150" stroke-width="1.2" />
+								<circle class="fine" cx="310" cy="310" r="120" />
+								<circle class="fine" cx="310" cy="310" r="212" />
+								<circle class="seg"  cx="310" cy="310" r="258" />
+								<circle class="tick" cx="310" cy="310" r="286" />
+								<g class="spoke">
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(0 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(45 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(90 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(135 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(180 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(225 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(270 310 310)" />
+									<line x1="310" y1="98" x2="310" y2="120" transform="rotate(315 310 310)" />
+								</g>
+								<circle class="node" cx="310" cy="52" r="3" />
+								<circle class="node" cx="492" cy="128" r="2.4" />
+								<circle class="node" cx="128" cy="492" r="2.4" />
+								<circle class="node" cx="568" cy="310" r="2.2" />
+							</svg>
+
+							<!-- 中央星图仪徽记：天文学语汇（放射线 + 偏心轨道 + 轨道点 + 四芒星），非宗教符号 -->
+							<div class="bkcv-emblem">
+								<svg viewBox="0 0 200 200" aria-hidden="true">
+									<defs>
+										<radialGradient id="bkcvCoreGlow">
+											<stop offset="0%" stop-color="#a8d98a" stop-opacity="0.55" />
+											<stop offset="45%" stop-color="#a8d98a" stop-opacity="0.12" />
+											<stop offset="100%" stop-color="#a8d98a" stop-opacity="0" />
+										</radialGradient>
+									</defs>
+									<circle class="glow" cx="100" cy="100" r="46" />
+									<circle class="ln-soft" cx="100" cy="100" r="88" />
+									<circle class="ln" cx="100" cy="100" r="62" />
+									<ellipse class="ln-soft" cx="100" cy="100" rx="86" ry="30" transform="rotate(24 100 100)" />
+									<ellipse class="ln-soft" cx="100" cy="100" rx="86" ry="30" transform="rotate(-38 100 100)" />
+									<g class="ln">
+										<line x1="100" y1="38" x2="100" y2="52" />
+										<line x1="100" y1="148" x2="100" y2="162" />
+										<line x1="38" y1="100" x2="52" y2="100" />
+										<line x1="148" y1="100" x2="162" y2="100" />
+									</g>
+									<circle class="dot" cx="176" cy="66" r="2.6" />
+									<circle class="dot" cx="30" cy="132" r="2" />
+									<circle class="dot" cx="150" cy="170" r="1.8" />
+									<path class="core" d="M100 76 Q103 97 124 100 Q103 103 100 124 Q97 103 76 100 Q97 97 100 76 Z" />
+									<circle class="dot" cx="100" cy="100" r="1.8" />
+								</svg>
+							</div>
+
+							<!-- 典籍语汇排版 -->
+							<div class="bkcv-type">
+								<span class="bkcv-kicker">EX LIBRIS</span>
+								<h2 class="bkcv-title">星野<br />图志</h2>
+								<div class="bkcv-rule"><span>◆</span></div>
+								<span class="bkcv-sub">LIBER PRIMUS</span>
+								<span class="bkcv-sub-cn">藏书 第一卷</span>
+								<span class="bkcv-author">{AUTHOR} · 著</span>
+							</div>
+
+							<!-- 月相序列：极小的星象注记 -->
+							<div class="bkcv-moon"><i></i><i></i><i></i><i></i><i></i></div>
+
+							<!-- 四角压印角饰 -->
+							<div class="bkcv-corner tl"></div><div class="bkcv-corner tr"></div>
+							<div class="bkcv-corner bl"></div><div class="bkcv-corner br"></div>
+
+							<!-- 掠射光与悬停反光：由时间轴 / 指针驱动 -->
+							<div class="bkcv-sheen" id="bkcv-sheen"></div>
+							<div class="bkcv-gloss" id="bkcv-gloss"></div>
+						</div><!-- /.bkcv-cover-face.front -->
+
+						<!-- 背面环衬：封面翻过 90° 后朝向访客；摊平后成为左页下方的封皮底衬 -->
+						<div class="bkcv-cover-face back" aria-hidden="true">
+							<div class="bkcv-endleaf">
+								<span class="bkcv-endleaf-mark">✦</span>
+								<span class="bkcv-endleaf-word">星野图志</span>
+								<span class="bkcv-endleaf-rule"></span>
+								<span class="bkcv-endleaf-orn">EX LIBRIS · LIBER PRIMUS</span>
+							</div>
+							<div class="bkcv-endleaf-stars"></div>
+						</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	<!-- 开场拦截层与暗场已独立成层，书壳层到此结束 -->
+
+	<!-- 摊开的双页：书本主体，星盘态时压暗 / 轻微景深虚化 / 略缩后退成背景 -->
+	<div class="bk-spread" id="bk-spread">
+		<!-- 左页：卷首序言 -->
+		<section class="bk-page bk-page-left" aria-label="卷首序言">
+			<div class="bk-page-inner">
+				<header class="bk-page-head">
+					<span class="bk-kicker">卷首 · 序言</span>
+					<span class="bk-folio">— 壹 —</span>
+				</header>
+				<div class="bk-prologue">
+					<p class="bk-prologue-eyebrow">EX LIBRIS · 藏书 第一卷</p>
+					<h1 class="bk-prologue-title">星野<br /><em>图志</em></h1>
+					<span class="bk-prologue-rule"></span>
+					<p class="bk-prologue-lead">写下来，才算真正想清楚。</p>
+					<p class="bk-prologue-body">
+						这里记录我的技术探索、踩坑心得，以及那些天马行空、还没落地的想法。
+						它不是一份简历，更像一本摊开的笔记 —— 你翻到的每一页，都是某个念头被认真对待过的证据。
+					</p>
+					<p class="bk-prologue-hint">
+						右手边是目录。若你想换个方式逛逛，<span class="bk-prologue-em">翻开这一页</span>，
+						让这些文章散成一片会呼吸的星野。
+					</p>
+				</div>
+				<footer class="bk-page-foot">
+					<span>{AUTHOR} · 著</span>
+					<span class="bk-foot-mark">❖</span>
+				</footer>
+			</div>
+		</section>
+
+		<!-- 中缝 -->
+		<div class="bk-gutter" aria-hidden="true"><span class="bk-gutter-thread"></span></div>
+
+		<!-- 右页：目录 -->
+		<section class="bk-page bk-page-right" aria-label="文章目录">
+			<div class="bk-page-inner bk-page-inner-toc">
+				<header class="bk-page-head">
+					<span class="bk-kicker">目录 · 卷目</span>
+					<span class="bk-folio">全 {posts.length} 篇</span>
+				</header>
+				<div class="bk-toc-scroll">
+					<ol class="bk-toc">
+						{posts.map((p, i) => (
+							<li>
+								<a class="bk-toc-row" href={p.href}>
+									<span class="bk-toc-no">{folio(i)}</span>
+									<span class="bk-toc-title">{p.title}</span>
+									<span class="bk-toc-dots" aria-hidden="true"></span>
+									<span class="bk-toc-page">{folio(i)}</span>
+								</a>
+								<span class="bk-toc-date">{p.date}</span>
+							</li>
+						))}
+					</ol>
+				</div>
+				<footer class="bk-page-foot">
+					<span>按序号 · 由近及远</span>
+					<span class="bk-foot-mark">❖</span>
+				</footer>
+			</div>
+		</section>
+
+		<!-- 翻页页片：右页绕中缝 3D 翻起。正面＝目录纸背，背面＝星野微光，
+		     翻过 90° 后背面朝向访客，是「翻开这一页 → 星雾涌出」的视觉预告（时间轴驱动） -->
+		<div class="bk-turn-leaf" id="bk-turn-leaf" aria-hidden="true">
+			<div class="bk-turn-leaf-face"></div>
+			<div class="bk-turn-leaf-back"></div>
+		</div>
+	</div>
+
+	<!-- 星图态：书保持摊开为背景，星野立体浮于其上 -->
+	<div class="bk-starmap" id="bk-starmap">
+		<div class="bk-starmap-glow" aria-hidden="true"></div>
+		<div class="bk-starmap-head">
+			<span class="bk-kicker">星 图 · 观象</span>
+			<span class="bk-starmap-sub">这些文章散落在星雾里，一闪一闪</span>
+		</div>
+		<div class="bk-starmap-body">
+			<StarDial posts={posts} label="全部文章星野" />
+		</div>
+	</div>
+
+	<!-- 控件 overlay 层：脱离书页变换，两态常驻 -->
+	<div class="bk-controls">
+		<ThemeToggle inBook />
+		<a id="back-to-toc" class="bk-return" href="#toc-view">← 返回目录</a>
+		<a id="turn-page" class="bk-flip" href="#stars-view">翻开这一页 <span aria-hidden="true">→</span></a>
+	</div>
+
+	<!-- 书外页出口（低调文字链接，不构成导航条） -->
+	<nav class="bk-exits" aria-label="书外页面">
+		<a href="/about">关于</a><span aria-hidden="true">·</span>
+		<a href="/now">此刻</a><span aria-hidden="true">·</span>
+		<a href="/terminal">终端</a><span aria-hidden="true">·</span>
+		<a href="/blog">全部文章</a>
+	</nav>
+</div>

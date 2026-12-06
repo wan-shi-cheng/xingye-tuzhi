@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+
+type Props = CollectionEntry<'blog'>['data'];
+
+const { title, description, pubDate, updatedDate } = Astro.props;
+
+// 正文先渲染成 HTML：既要插入 slot，也要据它估算阅读时长。
+const bodyHtml = await Astro.slots.render('default');
+const plain = bodyHtml
+	.replace(/<pre[\s\S]*?<\/pre>/g, '')
+	.replace(/<[^>]+>/g, '')
+	.replace(/\s+/g, '');
+const minutes = Math.max(1, Math.round(plain.length / 380));
+---
+
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+
+	<body>
+		<main class="art-main">
+			<div class="art-fuel" aria-hidden="true">
+				<span class="art-fuel-label">阅读燃料</span>
+				<div class="art-fuel-track"><div class="art-fuel-fill" id="fuel-fill"></div></div>
+				<span class="art-fuel-label"><b id="fuel-percent">0%</b></span>
+			</div>
+
+			<article class="art-paper">
+				<header class="art-head">
+					<div class="art-meta">
+						<FormattedDate date={pubDate} />
+						<i></i>
+						<em>约 {minutes} 分钟</em>
+						{updatedDate && (
+							<>
+								<i></i>
+								<em>改于 <FormattedDate date={updatedDate} /></em>
+							</>
+						)}
+					</div>
+					<h1 class="art-title">{title}</h1>
+					{description && <p class="art-desc">{description}</p>}
+					<span class="art-head-rule" aria-hidden="true"></span>
+				</header>
+
+				<div class="prose art-body" set:html={bodyHtml} />
+			</article>
+		</main>
+		<Footer />
+		<script>
+			import('../scripts/reading-fuel').then((m) => m.initReadingFuel());
+		</script>
+	</body>
+</html>

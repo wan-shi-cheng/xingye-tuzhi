@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import OuterPage from '../layouts/OuterPage.astro';
+import { AUTHOR, SOCIAL_LINKS } from '../consts';
+
+const posts = await getCollection('blog');
+const tags = ['AI Agent', 'LLM', 'RAG', 'MCP', 'TypeScript', 'Astro', 'Python', '开源'];
+const postsData = posts.map((p) => ({
+	id: p.id,
+	title: p.data.title,
+	description: p.data.description,
+	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+	url: `/blog/${p.id}/`,
+}));
+---
+
+<OuterPage title="关于" description="关于这个博客和作者。" current="/about" posts={postsData}>
+	<div class="outer-head">
+		<h1>关于我</h1>
+		<p class="typing-line">一个<span id="typing-text">把想法写成代码的人</span><span class="cursor"></span></p>
+	</div>
+
+	<section class="outer-section reveal">
+		<p class="outer-lead">
+			你好，我是{AUTHOR}。这里记录我在技术学习、项目实践和日常思考中的所得 ——
+			文章以 Markdown 写成，发布后生成静态页面，简单、快速、可长期保存。
+		</p>
+		<p class="outer-lead">
+			我相信文字的力量，也相信 AI 会重新定义创作与表达。这个博客本身就是一个 experimenting 的现场：
+			一本会翻页的书、一片会呼吸的星野、一个能记住你的终端。
+		</p>
+	</section>
+
+	<section class="outer-section reveal">
+		<h2>我在折腾什么</h2>
+		<div class="skills">{tags.map((tag) => <span class="skill">{tag}</span>)}</div>
+	</section>
+
+	<section class="outer-section reveal">
+		<h2>一些数字</h2>
+		<div class="stats-grid">
+			<div class="stat"><div class="num">{posts.length}</div><div class="label">篇技术文章</div></div>
+			<div class="stat"><div class="num">{tags.length}</div><div class="label">项技能标签</div></div>
+			<div class="stat"><div class="num">{new Date().getFullYear()}</div><div class="label">持续更新中</div></div>
+		</div>
+	</section>
+
+	<section class="outer-section reveal">
+		<h2>一起聊聊</h2>
+		<p>无论是技术交流还是随便打个招呼，都很欢迎。</p>
+		<div class="social-row">
+			{SOCIAL_LINKS.map((link) => (
+				<a class="social-chip" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
+			))}
+		</div>
+	</section>
+</OuterPage>

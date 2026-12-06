@@ -1,0 +1,46 @@
+---
+// 独立的深浅色开关。从共享页脚拆出，因为书内 / 书外定位不同：
+//  - 书外页：position:fixed 视口右上（默认）
+//  - 书内页：传入 inBook，DOM 放进书本 overlay 层，锚定右页右上角，
+//            不参与右页 3D 翻起、不参与星盘态压暗虚化，两态常驻可点。
+interface Props { inBook?: boolean; }
+const { inBook = false } = Astro.props;
+---
+
+<button
+	id="theme-toggle"
+	class:list={['theme-toggle', inBook && 'in-book']}
+	type="button"
+	aria-label="切换主题"
+	title="切换主题"
+>
+	<span class="ico-moon" aria-hidden="true">🌙</span>
+	<span class="ico-sun" aria-hidden="true">☀️</span>
+</button>
+
+<script is:inline>
+	(function () {
+		var btn = document.getElementById('theme-toggle');
+		if (!btn) return;
+		var root = document.documentElement;
+		function sync() {
+			var light = root.dataset.theme === 'light';
+			btn.dataset.theme = light ? 'light' : 'dark';
+			btn.setAttribute('aria-label', light ? '切换到深色模式' : '切换到浅色模式');
+		}
+		sync();
+		btn.addEventListener('click', function () {
+			// 以文档当前主题为准，避免与终端 theme 命令的状态不同步
+			var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+			root.dataset.theme = next;
+			try { localStorage.setItem('wb-theme', next); } catch (e) {}
+			sync();
+			// 通知星雾等按 --signal 取色的模块重取，避免浅色主题下星雾消失
+			try { document.dispatchEvent(new CustomEvent('wb:theme-change')); } catch (e) {}
+		});
+		// 任何来源（终端 theme 命令、按钮、其它脚本）改 data-theme 都同步图标
+		try {
+			new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+		} catch (e) {}
+	})();
+</script>

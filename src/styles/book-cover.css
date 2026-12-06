@@ -1,0 +1,622 @@
+/* ============================================================
+   正式首页开场 · 实体书封面（整合自封面试样 v1）
+   Q1 厚重主导 / Q2 典籍语汇 / Q13 展示层高浓度
+   神秘学收敛为「进入内容前的仪式」：盲压同心弧 · 星图仪 · 月相，
+   不做占卜、不做宗教符号、不整面自发光。
+
+   命名空间 .bkcv-*，全部规则限定在 .bkcv-stage 内，不污染全站。
+   静态外观在此；时间轴编排由 scripts/book-timeline.ts 统一驱动，
+   无 JS 时 .bk-intro 不显示（直接落目录双页静态帧），符合 Q11 降级。
+   ============================================================ */
+
+.bkcv-stage {
+	--bkcv-void: #091a2b;
+	--bkcv-void-2: #102e44;
+	--bkcv-cloth: #356894;
+	--bkcv-cloth-deep: #1c3e5b;
+	--bkcv-cloth-hi: #5a90c0;
+	--bkcv-foil: #e8d98a;
+	--bkcv-foil-hi: #fff7c4;
+	--bkcv-emboss-dark: rgba(6, 18, 32, 0.66);
+	--bkcv-emboss-light: rgba(168, 201, 232, 0.14);
+	--bkcv-signal: #a8d98a;
+	--bkcv-paper: #d6e7f5;
+	--bkcv-paper-2: #a8c9e0;
+	--bkcv-paper-dark: #82a3be;
+	--bkcv-serif-cn: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", serif;
+	--bkcv-serif-la: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+	--bkcv-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+
+	position: absolute; inset: 0; z-index: 5;   /* 常驻在纸页 .bk-spread(10) 之下 */
+	display: grid; place-items: center;
+	isolation: isolate; overflow: hidden;
+	pointer-events: none;                       /* 不拦截纸页点击；视差改挂 document */
+	background: transparent;
+}
+/* 可渐隐暗场：独立成层（z 2），位于书壳之下、body 背景之上。
+   开场结束时只淡出「背景」，封面与书本本体始终留在场上。 */
+.bkcv-veil {
+	position: absolute; inset: 0; z-index: 2; pointer-events: none;
+	opacity: 0;   /* 基础隐藏：无 JS / 终态都不留暗场 */
+	background:
+		radial-gradient(120% 78% at 50% 24%, rgba(46, 91, 133, 0.36) 0%, rgba(9, 26, 42, 0.3) 42%, transparent 74%),
+		radial-gradient(90% 60% at 50% 118%, rgba(0, 0, 0, 0.72) 0%, transparent 60%),
+		linear-gradient(180deg, var(--bkcv-void-2) 0%, var(--bkcv-void) 70%);
+}
+/* 开场期间点亮暗场；时间轴用内联 opacity 逐帧渐隐，boot-done 后本规则失效回到 0。
+   （无 JS 时 html 没有 .boot，暗场保持隐藏，直接落摊开双页静态帧。） */
+html.boot:not(.boot-done) .bkcv-veil { opacity: 1; }
+
+/* ============================================================
+   晨光观星台 · 场景层（评审选定「甲方案」）
+   叙事三要素：场所（书案）/ 光源（拱窗斜射）/ 时间（流云缓移）。
+   3D 由 perspective + translateZ 分层产生，动画只走 transform / opacity，
+   绝不挂 pointermove —— 书体从落定到终态始终静止，不重现滑动反馈。
+   z 0：在书壳 rig(2) 与纸页(10) 之下；星盘态整体淡出让位星野。
+   ============================================================ */
+.bkcv-scenery {
+	position: absolute; inset: 0; z-index: 0; overflow: hidden;
+	pointer-events: none; perspective: 1600px; perspective-origin: 50% 44%;
+	transition: opacity .8s ease;
+}
+body[data-book-view='stars'] .bkcv-scenery { opacity: .16; }
+
+/* 天空：铺满整个视口。这是「背景不单调」的底盘 —— 上下两个色区的渐变
+   在书四周的可见带里直接读出「天在上、案在下」，不依赖任何单个元素。 */
+.bkcv-sky {
+	position: absolute; inset: 0; z-index: 0;
+	background:
+		/* 晨光：用暖桃白 (255,243,234) 而非奶油黄。
+		   黄(R≈G>B) 叠蓝(B 高) 必混出绿 —— 截图实测左上角发绿的根因。
+		   桃色 R>G>B，与蓝天混合后落回中性暖灰，只留日出温度不染色。 */
+		radial-gradient(ellipse 60% 44% at 20% 3%, rgba(255, 243, 234, 0.58), transparent 64%),
+		radial-gradient(ellipse 44% 32% at 79% 9%, rgba(255, 246, 238, 0.26), transparent 68%),
+		/* 远山剪影：三道弧，从书上方与两侧的可见带里读出「窗外有景」 */
+		radial-gradient(ellipse 74% 26% at 18% 84%, rgba(138, 184, 222, 0.72), transparent 70%),
+		radial-gradient(ellipse 88% 22% at 62% 92%, rgba(104, 156, 200, 0.6), transparent 72%),
+		radial-gradient(ellipse 70% 18% at 92% 88%, rgba(150, 192, 224, 0.52), transparent 70%),
+		/* 天空：顶部加深到可辨的天蓝，白雲才有衬托；底部仍收近白，保持洁净 */
+		linear-gradient(180deg, #9ec9ea 0%, #b6d8f2 22%, #cde6f9 44%, #e3f1fc 66%, #f4fafe 86%, #ffffff 100%);
+}
+
+/* 拱窗：放大到 1720px —— 必须显著大于书宽 1180px，窗框才能从书左右露出来。
+   translateZ(-300px) 推到远层，透视后仍有约 1.0 视觉倍率。 */
+.bkcv-window {
+	position: absolute; left: 50%; top: 44%;
+	width: min(1720px, 150vw); height: min(1080px, 118vh);
+	transform: translate(-50%, -50%) translateZ(-300px);
+	transform-style: preserve-3d;
+}
+.bkcv-window-arch {
+	position: absolute; inset: 0;
+	border: 16px solid rgba(53, 104, 148, 0.34);
+	border-bottom-width: 26px;
+	border-radius: 50% 50% 3px 3px / 30% 30% 3px 3px;
+	background:
+		radial-gradient(ellipse 62% 46% at 30% 4%, rgba(255, 240, 228, 0.5), transparent 62%),
+		linear-gradient(180deg, rgba(199, 228, 255, 0.5) 0%, rgba(214, 235, 255, 0.34) 44%, rgba(245, 250, 255, 0.12) 100%);
+	box-shadow:
+		inset 0 0 90px rgba(74, 128, 184, 0.16),
+		inset 0 0 0 1px rgba(168, 201, 232, 0.4),
+		0 0 0 10px rgba(255, 255, 255, 0.22);
+}
+/* 窗棂：一竖一横十字分割。加粗加深到能在浅底上读出来 */
+.bkcv-mullion { position: absolute; background: rgba(53, 104, 148, 0.28); }
+.bkcv-mullion-v { left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); }
+.bkcv-mullion-h { left: 0; right: 0; top: 56%; height: 10px; transform: translateY(-50%); }
+/* 拱顶半圆窗棂：让"拱"这个形状真正可辨 */
+.bkcv-mullion-h::before {
+	content: ""; position: absolute; left: 50%; bottom: 0;
+	width: 66%; height: 66%; transform: translate(-50%, 50%);
+	border: 10px solid rgba(53, 104, 148, 0.24);
+	border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+/* 三层流云：视口级定位（不放在窗内），尺寸大于书，保证从书左右露出。
+   云体改为「白心 + 天蓝边」，在浅蓝天空上才有轮廓，纯白会糊成一片。 */
+.bkcv-cloud {
+	position: absolute; border-radius: 50%; pointer-events: none;
+	/* 云：三团叠加的云朵形，而不是单椭圆白斑。
+	   底层稍蓝做体积阴影，上两层白团错位叠出轮廓。 */
+	background:
+		radial-gradient(ellipse 46% 62% at 34% 58%, rgba(255, 255, 255, 0.98) 0%, rgba(244, 251, 255, 0.85) 52%, rgba(176, 212, 240, 0) 78%),
+		radial-gradient(ellipse 40% 54% at 56% 44%, rgba(255, 255, 255, 1) 0%, rgba(240, 249, 255, 0.9) 50%, rgba(176, 212, 240, 0) 76%),
+		radial-gradient(ellipse 38% 48% at 74% 62%, rgba(252, 254, 255, 0.95) 0%, rgba(226, 242, 254, 0.8) 54%, rgba(160, 200, 234, 0) 80%),
+		radial-gradient(ellipse 60% 40% at 50% 82%, rgba(150, 194, 230, 0.34) 0%, rgba(150, 194, 230, 0) 72%);
+	will-change: transform;
+}
+/* 动画周期压到 18–34s：42–96s 的位移在几秒内肉眼不可辨，
+   等于「有动画但看不出在动」。18s 起步既有流动感，又不至于躁。 */
+.bkcv-cloud-1 {
+	left: -12%; top: 52%; width: 62vw; height: 20vh;
+	animation: bkcv-drift-a 22s linear infinite;
+}
+.bkcv-cloud-2 {
+	left: 46%; top: 24%; width: 70vw; height: 17vh;
+	opacity: .82;
+	animation: bkcv-drift-b 34s linear infinite;
+}
+.bkcv-cloud-3 {
+	left: -6%; top: 8%; width: 54vw; height: 14vh;
+	opacity: .6;
+	animation: bkcv-drift-a 28s linear infinite reverse;
+}
+@keyframes bkcv-drift-a {
+	0%   { transform: translateZ(-240px) translateX(-10%); }
+	50%  { transform: translateZ(-240px) translateX(26%); }
+	100% { transform: translateZ(-240px) translateX(-10%); }
+}
+@keyframes bkcv-drift-b {
+	0%   { transform: translateZ(-300px) translateX(24%); }
+	50%  { transform: translateZ(-300px) translateX(-18%); }
+	100% { transform: translateZ(-300px) translateX(24%); }
+}
+
+/* 双星轨环：直径分别约 1560px / 1880px，均大于书宽，环线从书左右两侧穿出。
+   加深描边 + 一颗沿环运行的光点，让"在转"这件事看得出。 */
+.bkcv-orbit {
+	position: absolute; left: 50%; top: 44%; border-radius: 50%;
+	/* 描边加深到 0.55：截图实测 1.5px/0.32 在浅底上几乎不可见 */
+	border: 2px solid rgba(74, 128, 184, 0.55);
+	transform-style: preserve-3d;
+}
+.bkcv-orbit-1 {
+	width: min(1560px, 132vw); height: min(900px, 96vh);
+	margin: 0;
+	transform: translate(-50%, -50%) translateZ(-120px) rotateX(66deg);
+	animation: bkcv-orbit-spin-a 26s linear infinite;
+}
+.bkcv-orbit-2 {
+	width: min(1880px, 160vw); height: min(1080px, 116vh);
+	border-color: rgba(126, 170, 208, 0.6);
+	transform: translate(-50%, -50%) translateZ(-200px) rotateX(72deg);
+	animation: bkcv-orbit-spin-b 38s linear infinite reverse;
+}
+/* 沿环运行的光点：放在环的右端，随环一起转 */
+.bkcv-orbit::after {
+	content: ""; position: absolute; left: 100%; top: 50%;
+	width: 7px; height: 7px; border-radius: 50%;
+	background: var(--bkcv-signal);
+	box-shadow: 0 0 12px 3px rgba(168, 217, 138, 0.6);
+	transform: translate(-50%, -50%);
+}
+@keyframes bkcv-orbit-spin-a {
+	from { transform: translate(-50%, -50%) translateZ(-120px) rotateX(66deg) rotate(0deg); }
+	to   { transform: translate(-50%, -50%) translateZ(-120px) rotateX(66deg) rotate(360deg); }
+}
+@keyframes bkcv-orbit-spin-b {
+	from { transform: translate(-50%, -50%) translateZ(-200px) rotateX(72deg) rotate(0deg); }
+	to   { transform: translate(-50%, -50%) translateZ(-200px) rotateX(72deg) rotate(-360deg); }
+}
+
+/* 斜射天光：从拱窗左上落到书案。去掉 screen 混合（浅底上会失效变白），
+   改用普通叠加 + 更高不透明度，在书上方与左右可见带里都能读出光柱。 */
+.bkcv-sunbeam {
+	position: absolute; left: -6%; top: -10%; width: 68%; height: 116%;
+	transform: translateZ(-90px) skewX(-15deg);
+	background: linear-gradient(180deg, rgba(255, 240, 228, 0.42) 0%, rgba(255, 244, 234, 0.2) 34%, rgba(255, 246, 238, 0.06) 68%, transparent 92%);
+	animation: bkcv-beam-breathe 11s ease-in-out infinite;
+}
+
+/* 浮尘：缓慢上浮的光点。这是「活」的最直接信号 ——
+   流云 22s、星轨 26s 的位移在静态截图里看不出，浮尘每 16s 走完一轮且位移垂直，
+   人眼对竖直运动最敏感，一眼就能确认背景在动。 */
+.bkcv-motes {
+	position: absolute; inset: -8%; z-index: 1; pointer-events: none;
+	background-image:
+		radial-gradient(circle 2px at 12% 78%, rgba(255, 255, 255, 0.95), transparent 60%),
+		radial-gradient(circle 1.5px at 28% 62%, rgba(255, 252, 235, 0.85), transparent 60%),
+		radial-gradient(circle 2.5px at 44% 86%, rgba(255, 255, 255, 0.9), transparent 60%),
+		radial-gradient(circle 1.8px at 63% 70%, rgba(232, 217, 138, 0.75), transparent 60%),
+		radial-gradient(circle 2px at 79% 88%, rgba(255, 255, 255, 0.8), transparent 60%),
+		radial-gradient(circle 1.4px at 91% 58%, rgba(255, 252, 235, 0.7), transparent 60%),
+		radial-gradient(circle 1.6px at 7% 44%, rgba(255, 255, 255, 0.6), transparent 60%),
+		radial-gradient(circle 1.2px at 55% 40%, rgba(232, 217, 138, 0.55), transparent 60%);
+	background-size: 100% 100%;
+	animation: bkcv-motes-rise 16s linear infinite;
+}
+@keyframes bkcv-motes-rise {
+	from { transform: translateY(0); opacity: .55; }
+	50%  { opacity: 1; }
+	to   { transform: translateY(-9%); opacity: .55; }
+}
+@keyframes bkcv-beam-breathe {
+	0%, 100% { opacity: .72; }
+	50%      { opacity: 1; }
+}
+
+/* 书案：带透视的承托面，宽度大于书，前缘从书下方露出。
+   抬升到 66% 处并加大对比，让"书放在案上"这件事读得出来。 */
+.bkcv-desk {
+	position: absolute; left: 50%; bottom: -4%;
+	width: min(1560px, 130vw); height: min(420px, 46vh);
+	transform: translateX(-50%) translateZ(-40px) rotateX(72deg);
+	transform-origin: 50% 100%;
+	/* 书案：截图实测原 0.22 太淡，桌面读不出来；加深并加木板纹理对比 */
+	background:
+		linear-gradient(180deg, rgba(58, 112, 158, 0.34) 0%, rgba(38, 78, 112, 0.18) 40%, rgba(38, 78, 112, 0.05) 70%, transparent 100%),
+		repeating-linear-gradient(90deg, transparent 0 54px, rgba(58, 112, 158, 0.22) 54px 55px);
+	border-top: 2px solid rgba(74, 128, 184, 0.5);
+}
+
+/* 降级：减少动效时全部静止在静态帧；无 JS 时场景天然可见（纯 CSS） */
+@media (prefers-reduced-motion: reduce) {
+	.bkcv-cloud, .bkcv-orbit, .bkcv-sunbeam, .bkcv-motes { animation: none !important; }
+	.bkcv-scenery { transition: none; }
+	.bkcv-motes { opacity: .6; }
+}
+.bkcv-ambient {
+	position: absolute; inset: 0; z-index: 0; pointer-events: none;
+	background: radial-gradient(46% 40% at 50% 20%, rgba(74, 128, 184, 0.09), transparent 70%);
+	mix-blend-mode: screen;
+}
+/* 桌面：一条极淡的水平边界，暗示书落在实体表面上 */
+.bkcv-floor {
+	position: absolute; left: 0; right: 0; top: 84%; height: 1px; z-index: 0;
+	background: linear-gradient(90deg, transparent, rgba(168, 201, 232, 0.12) 22%, rgba(168, 201, 232, 0.16) 50%, rgba(168, 201, 232, 0.12) 78%, transparent);
+}
+.bkcv-floor::after {
+	content: ""; position: absolute; left: 12%; right: 12%; top: 1px; height: 120px;
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0.32), transparent);
+}
+
+/* ---------- 落定层：只管重量（沉下 / 阴影由散到实） ---------- */
+.bkcv-rig {
+	position: relative; z-index: 2;
+	padding: 40px 70px;   /* 对称：书中心与摊开双页中心重合（同一本书） */
+	/* 初始态由时间轴接管；无 JS 时开场层隐藏，书壳直接落静态终态 */
+	opacity: 0;
+	transform: translateY(-52px) scale(1.035);
+}
+.bkcv-contact {
+	position: absolute; left: 50%; top: 88%; border-radius: 50%;
+	transform: translateX(-50%); pointer-events: none; z-index: -1;
+}
+.bkcv-contact.c3 {
+	width: 560px; height: 92px;
+	background: radial-gradient(closest-side, rgba(0, 0, 0, 0.66), transparent 78%);
+	opacity: 0.12; filter: blur(34px); transform: translateX(-50%) scale(0.86);
+}
+.bkcv-contact.c2 {
+	width: 420px; height: 56px;
+	background: radial-gradient(closest-side, rgba(0, 0, 0, 0.8), transparent 80%);
+	opacity: 0.16; filter: blur(22px); transform: translateX(-50%) scale(0.9);
+}
+.bkcv-contact.c1 {
+	width: 300px; height: 26px;
+	background: radial-gradient(closest-side, rgba(0, 0, 0, 0.92), transparent 82%);
+	opacity: 0.2; filter: blur(12px); transform: translateX(-50%) scale(0.94);
+}
+
+/* ---------- 书本：轻微俯视 + 左转，让书脊与页口同时可见 ----------
+   几何基准与摊开双页严格对齐（同一本书连续展开的关键）：
+     · 摊开双页 .bk-spread 宽 min(1180px,94vw) → 单页宽 = min(590px,47vw)
+     · 合拢书宽 = 单页宽、书高 = 双页高 min(78vh,720px)
+     · .bkcv-scene 右移 50%（＝半个书宽），把书脊（左边缘）对齐到摊开书的中缝
+   于是封面翻到 -176° 恰好落在左页位置，书芯 / 封底恰好落在右页位置。 */
+.bkcv-scene {
+	perspective: 1700px; perspective-origin: 50% 38%;
+	transform: translateX(50%);
+}
+
+.bkcv-book {
+	--bkcv-thick: 26px;
+	position: relative;
+	/* 与 .bk-spread 单页同步：1120/2 = 560、73vh/660 —— 书壳与纸页必须同基准，
+	   否则封面翻开后的落点会与左页错位。 */
+	width: min(560px, 45vw);
+	height: min(73vh, 660px);
+	transform-style: preserve-3d;
+	/* 固定装帧角度，不随指针旋转：封面翻开之后书体保持完全静止，
+	   只留 .bkcv-gloss 的高光位置跟手（光泽，非整书位移），消除「滑动 / 晃动」。 */
+	transform: rotateX(5deg) rotateY(-7deg);
+}
+
+/* 环衬右半页 = 目录：封面启封后露出的内容页。
+   合拢书正好占据摊开书的右半页（书脊对齐中缝），故这里与 .bk-page-right
+   同源（同一 posts）、同配色（复用 --paper 与 --ink 令牌）、同排版（复用 bk-page 与 bk-toc 系列全局类）。
+   封面翻开瞬间右页即渲染目录；纸页原地淡显后由可交互目录接管，零位移、零色调突变。 */
+.bkcv-endpaper {
+	position: absolute; inset: 0; z-index: 1;
+	border-radius: 3px 7px 7px 3px; overflow: hidden;
+	background: linear-gradient(105deg, var(--paper-edge) 0%, var(--paper) 6%, var(--paper-2) 50%, var(--paper) 94%, var(--paper-edge) 100%);
+	box-shadow: inset 0 0 0 1px rgba(27,58,75,.06), inset 18px 0 36px rgba(27,58,75,.14);
+}
+/* 版心压印框（纸页上的墨线，极淡，不抢目录文字） */
+.bkcv-endpaper::before {
+	content: ""; position: absolute; inset: 6%; pointer-events: none;
+	border: 1px solid rgba(27,58,75,.08);
+}
+/* 纸张细纹，与 .bk-page::after 一致 */
+.bkcv-endpaper::after {
+	content: ""; position: absolute; inset: 0; pointer-events: none;
+	background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(27,58,75,.012) 3px 4px);
+}
+/* 内容层压在伪元素之上；装饰层不参与交互，目录溢出直接裁切（真实右页负责滚动） */
+.bkcv-endpaper > .bk-page-inner { position: relative; z-index: 1; }
+.bkcv-endpaper .bk-toc-scroll { overflow: hidden; }
+.bkcv-endpaper .bk-toc-row { color: var(--ink); }
+.bkcv-endpaper .bk-toc-title { color: var(--ink); }
+.bkcv-endpaper .bk-toc-no,
+.bkcv-endpaper .bk-toc-page,
+.bkcv-endpaper .bk-toc-date { color: var(--ink-faint); }
+.bkcv-endpaper .bk-toc-dots { border-bottom-color: rgba(27,58,75,.3); }
+.bkcv-endpaper .bk-toc li { border-bottom-color: rgba(27,58,75,.12); }
+.bkcv-endpaper .bk-page-foot { border-top-color: rgba(27,58,75,.1); color: var(--ink-faint); }
+
+/* ---------- 书芯：右侧页口 + 底部书口（层叠纸页） ---------- */
+.bkcv-edge-right {
+	position: absolute; top: 7px; bottom: -9px; left: 100%;
+	width: var(--bkcv-thick); border-radius: 0 3px 4px 0;
+	background:
+		repeating-linear-gradient(180deg,
+			var(--bkcv-paper) 0px, var(--bkcv-paper) 1px,
+			var(--bkcv-paper-2) 1px, var(--bkcv-paper-2) 2px,
+			var(--bkcv-paper-dark) 2px, var(--bkcv-paper-dark) 2.6px,
+			var(--bkcv-paper) 2.6px, var(--bkcv-paper) 4px),
+		linear-gradient(90deg, #e1edf7, #a6c6da);
+	box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.38), 3px 6px 12px rgba(0, 0, 0, 0.45);
+}
+/* 书口喷绘：星图点阵，斜视才隐约露出 */
+.bkcv-edge-right::after {
+	content: ""; position: absolute; inset: 0;
+	background-image: radial-gradient(rgba(27, 58, 75, 0.55) 0.7px, transparent 1.1px);
+	background-size: 7px 9px; opacity: 0.5; mix-blend-mode: multiply; border-radius: inherit;
+}
+.bkcv-edge-bottom {
+	position: absolute; left: 7px; right: -8px; top: 100%; height: 15px;
+	border-radius: 0 0 3px 3px;
+	background:
+		repeating-linear-gradient(90deg,
+			var(--bkcv-paper) 0px, var(--bkcv-paper) 1px,
+			var(--bkcv-paper-2) 1px, var(--bkcv-paper-2) 2px,
+			var(--bkcv-paper-dark) 2px, var(--bkcv-paper-dark) 2.7px,
+			var(--bkcv-paper) 2.7px, var(--bkcv-paper) 4px),
+		linear-gradient(180deg, #ddeaf6, #97b8d0);
+	box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+/* 堵头布：书芯上下端的花布小条 */
+.bkcv-headband {
+	position: absolute; left: 100%; width: var(--bkcv-thick); height: 7px;
+	background: repeating-linear-gradient(90deg, var(--bkcv-signal) 0 2px, #7e9fbc 2px 4px);
+	opacity: 0.62; z-index: 3;
+}
+.bkcv-headband.hb-top { top: 6px; }
+.bkcv-headband.hb-bot { bottom: -8px; }
+
+/* ---------- 圆脊：月牙弧面 + 凸起带 + 竖排索书号 ---------- */
+.bkcv-spine {
+	position: absolute; left: -21px; top: 1px; bottom: 1px; width: 30px;
+	border-radius: 16px 3px 3px 16px / 50% 8px 8px 50%;
+	background: linear-gradient(90deg,
+		#0b2438 0%, var(--bkcv-cloth-deep) 18%, var(--bkcv-cloth) 45%,
+		var(--bkcv-cloth-hi) 62%, var(--bkcv-cloth) 74%, #0c2034 100%);
+	box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.55), -3px 8px 16px rgba(0, 0, 0, 0.5);
+	z-index: 2;
+}
+.bkcv-spine-band {
+	position: absolute; left: 3px; right: 2px; height: 4px;
+	background: linear-gradient(180deg, rgba(168, 201, 232, 0.14), rgba(0, 0, 0, 0.42));
+	border-radius: 2px;
+}
+.bkcv-spine-band.b1 { top: 11%; }
+.bkcv-spine-band.b2 { top: 87%; }
+.bkcv-spine-band.b3 { top: 49%; opacity: 0.55; }
+.bkcv-spine-label {
+	position: absolute; top: 50%; left: 52%;
+	transform: translate(-50%, -50%) rotate(180deg);
+	writing-mode: vertical-rl; font-family: var(--bkcv-mono);
+	font-size: 8.5px; letter-spacing: 0.42em; color: var(--bkcv-foil);
+	opacity: 0.55; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); white-space: nowrap;
+}
+.bkcv-spine-mark {
+	position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%);
+	width: 12px; height: 12px; border: 1px solid rgba(232, 217, 138, 0.5); border-radius: 50%;
+}
+.bkcv-spine-mark::after {
+	content: ""; position: absolute; inset: 3px;
+	border: 1px solid rgba(232, 217, 138, 0.35); border-radius: 50%;
+}
+/* 书签带：评审选定「只加这一处痕迹」——嫩芽绿丝带从书口垂下，
+   标记「读到哪里」。既有 DOM 不新增，只改配色与可见度让痕迹真正读得出来。 */
+.bkcv-ribbon {
+	position: absolute; left: 62%; top: 100%; width: 12px; height: 116px;
+	transform: translateX(-50%) rotate(-2deg);
+	background: linear-gradient(90deg, #2e5b85 0%, var(--bkcv-signal) 38%, #ccff99 62%, #a8d98a 84%, #2e5b85 100%);
+	box-shadow: 2px 5px 10px rgba(6, 18, 32, 0.55); z-index: 6;
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); opacity: 1;
+}
+
+/* ---------- 前封面：双面页片 ----------
+   绕书脊（＝摊开书中缝）翻开。.bkcv-cover 只做 3D 叶容器（自身透明、backface 可见）；
+   正面 / 背面各自 backface-visibility:hidden，翻过 90° 后由背面环衬接管 ——
+   封面从合拢、翻开到摊平全程可观测，不再中途消失。 */
+.bkcv-cover {
+	position: absolute; inset: 0; z-index: 4;
+	border-radius: 3px 7px 7px 3px;
+	transform-origin: left center; transform-style: preserve-3d;
+	backface-visibility: visible; -webkit-backface-visibility: visible;
+}
+.bkcv-cover-face {
+	position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+	backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.bkcv-cover-face.front {
+	background:
+		radial-gradient(130% 90% at 22% 12%, rgba(74, 128, 184, 0.28), transparent 55%),
+		radial-gradient(120% 120% at 88% 92%, rgba(0, 0, 0, 0.42), transparent 60%),
+		linear-gradient(150deg, var(--bkcv-cloth) 0%, var(--bkcv-cloth-deep) 58%, #0d2135 100%);
+	box-shadow:
+		0 0 0 3px #0a1a2c,
+		0 0 0 4px rgba(126, 159, 188, 0.22),
+		inset 0 0 0 1px rgba(168, 201, 232, 0.09),
+		inset 8px 0 18px rgba(0, 0, 0, 0.5),
+		inset -2px 0 6px rgba(0, 0, 0, 0.35),
+		14px 18px 40px rgba(0, 0, 0, 0.55);
+}
+/* 背面环衬：封面翻过 90° 后朝向访客；摊平后成为左页下方的封皮底衬。
+   自身 rotateY(180deg) 与封面的 -176° 近似抵消，文字正立不镜像。 */
+.bkcv-cover-face.back {
+	transform: rotateY(180deg);
+	background:
+		radial-gradient(90% 74% at 28% 22%, rgba(74, 128, 184, 0.22), transparent 62%),
+		linear-gradient(155deg, #3c7099 0%, #2a5579 55%, #0f283d 100%);
+	box-shadow:
+		0 0 0 3px #0a1a2c,
+		0 0 0 4px rgba(126, 159, 188, 0.18),
+		inset 0 0 0 1px rgba(168, 201, 232, 0.1),
+		inset 0 0 34px rgba(0, 0, 0, 0.5),
+		-14px 18px 40px rgba(0, 0, 0, 0.5);
+}
+.bkcv-endleaf {
+	position: absolute; inset: 8%;
+	border: 1px solid rgba(168, 201, 232, 0.14);
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+}
+.bkcv-endleaf-mark { font-size: 26px; color: var(--bkcv-foil); opacity: 0.46; }
+.bkcv-endleaf-word {
+	font-family: var(--bkcv-serif-cn); font-size: 15px; letter-spacing: 0.5em;
+	text-indent: 0.5em; color: var(--bkcv-foil); opacity: 0.4;
+}
+.bkcv-endleaf-rule { width: 38%; height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(232, 217, 138, 0.5), transparent); }
+.bkcv-endleaf-orn {
+	font-family: var(--bkcv-serif-la); font-size: 10px; letter-spacing: 0.3em;
+	color: var(--bkcv-foil); opacity: 0.3;
+}
+.bkcv-endleaf-stars {
+	position: absolute; inset: 0; pointer-events: none; opacity: 0.3;
+	background-image: radial-gradient(rgba(234, 244, 255, 0.7) 0.8px, transparent 1.2px);
+	background-size: 34px 41px; background-position: 8px 12px;
+}
+/* 织物细颗粒 */
+.bkcv-grain { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: overlay; opacity: 0.08; pointer-events: none; z-index: 1; }
+/* 铰链凹槽：近脊 24px 压暗渐变 */
+.bkcv-hinge {
+	position: absolute; left: 0; top: 0; bottom: 0; width: 26px; z-index: 2; pointer-events: none;
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.16) 45%, transparent);
+}
+/* 盲压同心弧：双 drop-shadow 制造上暗下亮的凹槽，掠射光下才显现 */
+.bkcv-rings {
+	position: absolute; top: 46%; left: 50%; width: 118%; height: auto;
+	transform: translate(-50%, -50%); z-index: 2; pointer-events: none; opacity: 0.9;
+	filter: drop-shadow(0 1px 0 var(--bkcv-emboss-light)) drop-shadow(0 -1px 1px var(--bkcv-emboss-dark));
+}
+.bkcv-rings .base { fill: none; stroke: var(--bkcv-emboss-dark); }
+.bkcv-rings .tick { fill: none; stroke: rgba(6, 18, 32, 0.5); stroke-width: 2; stroke-dasharray: 1 9; }
+.bkcv-rings .seg  { fill: none; stroke: rgba(6, 18, 32, 0.46); stroke-width: 1.4; stroke-dasharray: 68 20 34 26 92 18 40 30; }
+.bkcv-rings .fine { fill: none; stroke: rgba(6, 18, 32, 0.38); stroke-width: 1; stroke-dasharray: 2 8; }
+.bkcv-rings .spoke { stroke: rgba(6, 18, 32, 0.4); stroke-width: 1.2; }
+.bkcv-rings .node { fill: rgba(6, 18, 32, 0.55); }
+
+/* 中央星图仪徽记（天文学语汇：放射线 + 偏心轨道 + 轨道点 + 四芒星） */
+.bkcv-emblem {
+	position: absolute; top: 33%; left: 50%; width: 150px; height: 150px;
+	transform: translate(-50%, -50%); z-index: 3;
+}
+.bkcv-emblem svg { width: 100%; height: 100%; display: block; }
+.bkcv-emblem .ln { fill: none; stroke: var(--bkcv-foil); stroke-width: 1; opacity: 0.62; }
+.bkcv-emblem .ln-soft { fill: none; stroke: var(--bkcv-foil); stroke-width: 0.8; opacity: 0.34; }
+.bkcv-emblem .dot { fill: var(--bkcv-foil-hi); opacity: 0.8; }
+.bkcv-emblem .core { fill: none; stroke: var(--bkcv-foil-hi); stroke-width: 1.1; opacity: 0.85; filter: drop-shadow(0 0 4px rgba(74, 128, 184, 0.5)); }
+/* 凹槽内极淡的信号色微光：唯一允许的发光点（Q4） */
+.bkcv-emblem .glow { fill: url(#bkcvCoreGlow); }
+
+/* 文字排版：典籍语汇主导 */
+.bkcv-type { position: absolute; left: 0; right: 0; top: 55%; z-index: 4; text-align: center; padding: 0 12%; }
+.bkcv-kicker {
+	display: inline-block; font-family: var(--bkcv-mono); font-size: 10px;
+	letter-spacing: 0.62em; color: var(--bkcv-foil); opacity: 0.66; text-indent: 0.62em;
+}
+.bkcv-title {
+	margin: 20px 0 0; font-family: var(--bkcv-serif-cn); font-weight: 600;
+	font-size: clamp(30px, 5.4vw, 43px); line-height: 1.34; letter-spacing: 0.16em; text-indent: 0.16em;
+	color: var(--bkcv-foil-hi);
+	background: linear-gradient(180deg, #fff3cc 0%, #e8dca4 46%, #aabfd2 100%);
+	-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55));
+}
+.bkcv-rule { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 18px auto 0; width: 62%; color: var(--bkcv-foil); opacity: 0.5; }
+.bkcv-rule::before, .bkcv-rule::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(232, 217, 138, 0.6), transparent); }
+.bkcv-rule span { font-size: 9px; transform: rotate(45deg); }
+.bkcv-sub { display: block; margin-top: 15px; font-family: var(--bkcv-serif-la); font-size: 13px; letter-spacing: 0.34em; color: var(--bkcv-foil); opacity: 0.72; }
+.bkcv-sub-cn { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0.42em; text-indent: 0.42em; color: var(--bkcv-foil); opacity: 0.5; }
+.bkcv-author { display: block; margin-top: 26px; font-size: 11px; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--bkcv-foil); opacity: 0.58; }
+
+/* 月相序列：极小的星象注记，克制不铺满 */
+.bkcv-moon { position: absolute; left: 0; right: 0; bottom: 7.5%; display: flex; justify-content: center; gap: 13px; z-index: 4; opacity: 0.42; }
+.bkcv-moon i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--bkcv-foil); }
+.bkcv-moon i:nth-child(1) { background: transparent; }
+.bkcv-moon i:nth-child(2) { background: linear-gradient(90deg, var(--bkcv-foil) 50%, transparent 50%); }
+.bkcv-moon i:nth-child(3) { background: var(--bkcv-foil); }
+.bkcv-moon i:nth-child(4) { background: linear-gradient(90deg, transparent 50%, var(--bkcv-foil) 50%); }
+.bkcv-moon i:nth-child(5) { background: transparent; }
+
+/* 四角压印角饰（盲压，不发亮） */
+.bkcv-corner { position: absolute; width: 20px; height: 20px; z-index: 4; opacity: 0.5; }
+.bkcv-corner::before, .bkcv-corner::after { content: ""; position: absolute; background: var(--bkcv-emboss-dark); box-shadow: 0 1px 0 var(--bkcv-emboss-light); }
+.bkcv-corner::before { width: 20px; height: 1px; }
+.bkcv-corner::after { width: 1px; height: 20px; }
+.bkcv-corner.tl { top: 18px; left: 18px; }
+.bkcv-corner.tr { top: 18px; right: 18px; transform: scaleX(-1); }
+.bkcv-corner.bl { bottom: 18px; left: 18px; transform: scaleY(-1); }
+.bkcv-corner.br { bottom: 18px; right: 18px; transform: scale(-1); }
+
+/* 掠射光：由时间轴驱动 translateX / opacity（无 CSS 自动动画） */
+.bkcv-sheen {
+	position: absolute; inset: -40% -60%; z-index: 5; pointer-events: none;
+	background: linear-gradient(115deg, transparent 42%, rgba(255, 247, 196, 0.14) 49%, rgba(255, 247, 196, 0.05) 53%, transparent 60%);
+	transform: translateX(-120%); opacity: 0;
+}
+/* 悬停反光：随指针偏移的极淡高光（Should 跟手视差） */
+.bkcv-gloss {
+	--bkcv-gx: 30%; --bkcv-gy: 24%;
+	position: absolute; inset: 0; z-index: 5; pointer-events: none;
+	background: radial-gradient(60% 46% at var(--bkcv-gx) var(--bkcv-gy), rgba(255, 247, 196, 0.12), transparent 70%);
+	opacity: 0; transition: opacity 0.5s ease; mix-blend-mode: screen;
+}
+.bkcv-stage:hover .bkcv-gloss { opacity: 1; }
+
+/* ---------- 时间轴阶段类 / 终态 ---------- */
+/* 落定完成：静态终态（时间轴 done / reduced-motion / 跳过 直接到达） */
+.bkcv-stage.is-landed .bkcv-rig { opacity: 1; transform: translateY(0) scale(1); }
+.bkcv-stage.is-landed .bkcv-contact.c3 { opacity: 0.72; filter: blur(28px); transform: translateX(-50%) scale(1); }
+.bkcv-stage.is-landed .bkcv-contact.c2 { opacity: 0.82; filter: blur(16px); transform: translateX(-50%) scale(1); }
+.bkcv-stage.is-landed .bkcv-contact.c1 { opacity: 0.9; filter: blur(8px); transform: translateX(-50%) scale(1); }
+/* 封面启封完成：摊平到左页位置（-176°，留 4° 避免与纸页共面 z-fighting） */
+.bkcv-stage.is-unsealed .bkcv-cover { transform: rotateY(-176deg); }
+
+/* boot-done 兜底终态：直达星盘 / 刷新 / 跳过 / 安全兜底等不经过时间轴 done 链的路径，
+   也由 html.boot-done 直接给出「书已落定、封面已摊平、暗场已退」的静态帧。
+   封面书壳常驻为摊开双页下方的封皮底衬，绝不 display:none。 */
+html.boot-done .bkcv-veil { opacity: 0; }
+html.boot-done .bkcv-rig { opacity: 1; transform: translateY(0) scale(1); }
+html.boot-done .bkcv-cover { transform: rotateY(-176deg); }
+html.boot-done .bkcv-contact.c3 { opacity: 0.72; filter: blur(28px); transform: translateX(-50%) scale(1); }
+html.boot-done .bkcv-contact.c2 { opacity: 0.82; filter: blur(16px); transform: translateX(-50%) scale(1); }
+html.boot-done .bkcv-contact.c1 { opacity: 0.9; filter: blur(8px); transform: translateX(-50%) scale(1); }
+
+/* ---------- 降级 ---------- */
+@media (max-width: 820px) {
+	/* 窄屏：双页堆叠为单列、不再有中缝；书壳退为纸页下方居中的封皮底衬 */
+	.bkcv-scene { transform: none; }
+	.bkcv-book { width: min(560px, 92vw); height: min(70vh, 620px); }
+}
+@media (max-width: 560px) {
+	.bkcv-rig { padding: 30px 44px; }
+	.bkcv-book { --bkcv-thick: 20px; }
+	.bkcv-spine { left: -17px; width: 24px; }
+	.bkcv-edge-bottom { height: 12px; }
+	.bkcv-ribbon { height: 78px; }
+	.bkcv-emblem { width: 116px; height: 116px; }
+	.bkcv-endleaf { inset: 6%; gap: 10px; }
+	.bkcv-endleaf-word { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	/* 静态帧：直接落定、无掠射光、无悬停反光；封面直接停在摊平终态 */
+	.bkcv-rig { opacity: 1; transform: none; }
+	.bkcv-contact.c1, .bkcv-contact.c2, .bkcv-contact.c3 { opacity: 0.8; filter: blur(14px); transform: translateX(-50%) scale(1); }
+	.bkcv-sheen { display: none; }
+	.bkcv-gloss { display: none; }
+	html.boot .bkcv-veil { opacity: 0; }
+}

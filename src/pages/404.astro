@@ -1,0 +1,263 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={`404 · 信号丢失 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			main {
+				width: 100%;
+				max-width: none;
+				margin: 0;
+				padding: 0;
+			}
+			.lost {
+				min-height: calc(100vh - 160px);
+				display: grid;
+				place-items: center;
+				padding: 3rem 1.2rem 4rem;
+				background:
+					radial-gradient(ellipse 55% 45% at 50% 0%, var(--glow1), transparent 72%),
+					repeating-linear-gradient(0deg, transparent 0 3px, rgba(168, 201, 232, 0.025) 3px 4px);
+			}
+			.lost-box { width: min(720px, 100%); }
+
+			/* 故障大字 */
+			.code-wrap { text-align: center; margin-bottom: 1.3rem; }
+			.code {
+				position: relative;
+				display: inline-block;
+				font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+				font-size: clamp(4rem, 14vw, 7rem);
+				font-weight: 800;
+				line-height: 1;
+				letter-spacing: -0.06em;
+				margin: 0;
+				color: var(--text);
+			}
+			.code::before, .code::after {
+				content: attr(data-text);
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 100%;
+				pointer-events: none;
+				opacity: 0.55;
+			}
+			.code::before { color: var(--drift); animation: glitch-a 3.1s steps(1) infinite; }
+			.code::after { color: var(--slate); animation: glitch-b 2.7s steps(1) infinite; }
+			@keyframes glitch-a {
+				0%, 88%, 100% { transform: translate(0); clip-path: inset(0 0 100% 0); }
+				90% { transform: translate(-3px, 1px); clip-path: inset(12% 0 62% 0); }
+				93% { transform: translate(3px, -1px); clip-path: inset(58% 0 18% 0); }
+				96% { transform: translate(-2px, 0); clip-path: inset(30% 0 45% 0); }
+			}
+			@keyframes glitch-b {
+				0%, 84%, 100% { transform: translate(0); clip-path: inset(100% 0 0 0); }
+				86% { transform: translate(3px, -1px); clip-path: inset(20% 0 55% 0); }
+				91% { transform: translate(-3px, 1px); clip-path: inset(65% 0 12% 0); }
+			}
+			.code-sub {
+				font-family: ui-monospace, monospace;
+				font-size: 0.82rem;
+				letter-spacing: 0.24em;
+				color: var(--text-faint);
+				margin: 0.6rem 0 0;
+			}
+			.code-sub .dot {
+				display: inline-block;
+				width: 7px; height: 7px; border-radius: 50%;
+				background: var(--text-dim);
+				margin-right: 0.5em;
+				vertical-align: middle;
+				animation: blink 1.4s steps(2) infinite;
+			}
+			@keyframes blink { 50% { opacity: 0.15; } }
+
+			/* 终端窗口 */
+			.terminal {
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				overflow: hidden;
+				background: var(--bg-soft);
+				box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+			}
+			.term-bar {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+				padding: 0.7rem 1rem;
+				border-bottom: 1px solid var(--line);
+				background: rgba(0, 0, 0, 0.16);
+			}
+			.term-bar .tdot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+			.term-bar .ttitle {
+				font-family: ui-monospace, monospace;
+				font-size: 0.76rem;
+				color: var(--text-faint);
+				margin-left: 0.5rem;
+			}
+			.term-bar .tstate {
+				margin-left: auto;
+				font-family: ui-monospace, monospace;
+				font-size: 0.72rem;
+				letter-spacing: 0.1em;
+				color: var(--text-faint);
+			}
+			.term-screen {
+				position: relative;
+				padding: 1.2rem 1.3rem 1rem;
+				min-height: 280px;
+				max-height: 340px;
+				overflow-y: auto;
+				font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+				font-size: 0.86rem;
+				line-height: 1.75;
+				background:
+					repeating-linear-gradient(0deg, transparent 0 3px, rgba(168, 201, 232, 0.03) 3px 4px);
+			}
+			.term-screen::after {
+				content: '';
+				position: absolute;
+				inset: 0;
+				pointer-events: none;
+				background: radial-gradient(ellipse 80% 70% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.22));
+			}
+			.term-line { white-space: pre-wrap; word-break: break-word; margin: 0; color: var(--text-dim); }
+			.term-line.t-dim { color: var(--text-faint); }
+			.term-line.t-err { color: var(--text); }
+			.term-line.t-ok { color: var(--signal); }
+			.term-line.t-echo { color: var(--text); margin-top: 0.5rem; }
+			.term-line .k { color: var(--text); font-weight: 600; }
+			.term-line a { color: var(--signal); text-decoration: none; border-bottom: 1px dashed transparent; }
+			.term-line a:hover { border-bottom-color: var(--signal); }
+			.term-caret {
+				display: inline-block;
+				width: 7px; height: 1.05em;
+				margin-left: 3px;
+				vertical-align: -0.16em;
+				background: var(--signal);
+				animation: blink 1s steps(2) infinite;
+			}
+			.term-form {
+				display: flex;
+				align-items: center;
+				gap: 0.55rem;
+				padding: 0.75rem 1.3rem;
+				border-top: 1px solid var(--line);
+				font-family: ui-monospace, monospace;
+				font-size: 0.86rem;
+				background: rgba(0, 0, 0, 0.12);
+			}
+			.term-form .prompt { color: var(--text-dim); white-space: nowrap; }
+			.term-form .prompt b { color: var(--text); font-weight: 600; }
+			#term-input {
+				flex: 1;
+				min-width: 0;
+				background: transparent;
+				border: none;
+				outline: none;
+				color: var(--text);
+				font: inherit;
+				caret-color: var(--signal);
+			}
+			#term-input::placeholder { color: var(--text-faint); }
+			.quick {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.45rem;
+				padding: 0 1.3rem 1rem;
+				background: rgba(0, 0, 0, 0.12);
+			}
+			.quick button {
+				font-family: ui-monospace, monospace;
+				font-size: 0.74rem;
+				padding: 0.3em 0.75em;
+				border-radius: 7px;
+				background: var(--panel);
+				border: 1px solid var(--line);
+				color: var(--text-faint);
+				cursor: pointer;
+				transition: color 0.2s, border-color 0.2s, transform 0.2s;
+			}
+			.quick button:hover { color: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
+
+			.links { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+			.links a {
+				padding: 0.6em 1.3em;
+				border-radius: 9px;
+				border: 1px solid var(--line);
+				color: var(--text);
+				text-decoration: none;
+				transition: color 0.2s, border-color 0.2s, transform 0.2s;
+			}
+			.links a:hover { color: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
+
+			@media (max-width: 560px) {
+				.term-screen { min-height: 240px; font-size: 0.8rem; padding: 1rem; }
+				.term-form, .quick { padding-left: 1rem; padding-right: 1rem; }
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.code::before, .code::after, .code-sub .dot, .term-caret { animation: none; }
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section class="lost">
+				<div class="lost-box">
+					<div class="code-wrap">
+						<p class="code" data-text="404">404</p>
+						<p class="code-sub"><span class="dot"></span>SIGNAL LOST · 信号丢失</p>
+					</div>
+
+					<div class="terminal">
+						<div class="term-bar">
+							<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+							<span class="ttitle">guest@blog — /lost+found</span>
+							<span class="tstate">● OFFLINE</span>
+						</div>
+						<div class="term-screen" id="term-screen">
+							<!-- 静态诊断：无 JavaScript 时完整可见，是页面的核心内容 -->
+							<div id="term-output">
+								<p class="term-line t-dim">$ connect --target=this-page</p>
+								<p class="term-line">正在解析路径 /the/page/you/asked …</p>
+								<p class="term-line">DNS 查询 …… <span class="k">无记录</span></p>
+								<p class="term-line">TCP 握手 …… <span class="k">超时</span></p>
+								<p class="term-line t-err">✕ 404 · 目标不存在</p>
+								<p class="term-line t-err">✕ SIGNAL LOST · 信号丢失</p>
+								<p class="term-line">这条路径可能从没被写出来，也可能只存在于某个还没落地的想法里。</p>
+								<p class="term-line t-dim">输入 <span class="k">help</span> 查看可用指令，或用下方链接返回。</p>
+							</div>
+						</div>
+						<form class="term-form" id="term-form" autocomplete="off">
+							<span class="prompt"><b>guest@blog</b>:~$</span>
+							<input id="term-input" type="text" placeholder="试试 help" aria-label="终端命令输入" spellcheck="false" />
+						</form>
+						<div class="quick" aria-label="快捷指令">
+							<button type="button" data-cmd="help">help</button>
+							<button type="button" data-cmd="ls">ls</button>
+							<button type="button" data-cmd="ping">ping</button>
+							<button type="button" data-cmd="retry">retry</button>
+							<button type="button" data-cmd="whoami">whoami</button>
+							<button type="button" data-cmd="clear">clear</button>
+						</div>
+					</div>
+
+					<div class="links">
+						<a href="/">回到首页</a>
+						<a href="/blog">看看文章</a>
+					</div>
+				</div>
+			</section>
+		</main>
+		<Footer />
+		<script>
+			import('../scripts/terminal-404');
+		</script>
+	</body>
+</html>

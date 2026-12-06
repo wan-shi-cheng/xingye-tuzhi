@@ -1,0 +1,29 @@
+---
+import OuterPage from '../layouts/OuterPage.astro';
+---
+
+<OuterPage title="此刻" description="此刻正在做的事。" current="/now">
+	<div class="outer-head">
+		<h1>此刻 · NOW</h1>
+		<p class="typing-line">现在正在发生的事<span class="cursor"></span></p>
+	</div>
+
+	<section class="outer-section reveal">
+		<div class="now-box">
+			<h3><span class="pulse"></span>正在做</h3>
+			<ul class="now-list">
+				<li>在写关于 AI Agent 与大模型落地的实战笔记。</li>
+				<li>把博客改造成一本会翻页的书：左页序言、右页目录，翻开后是一片会呼吸的星野。</li>
+				<li>探索让博客「活起来」的交互 —— 那个能记住你的终端就是产物之一。</li>
+				<li>坚信持续输出是最好的学习方式，所以有了这里。</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="outer-section reveal">
+		<p class="outer-lead">
+			这是一页会随时间更新的快照。想看看我都写了些什么，去
+			<a href="/blog">全部文章</a>，或者在<a href="/terminal">终端</a>里敲 <code>ls</code>。
+		</p>
+	</section>
+</OuterPage>

@@ -1,0 +1,937 @@
+/*
+  晴空奶油 · Clear Sky Cream — 全站统一设计令牌
+  评审选定「丙方案」：白 + 天蓝打底占 82%，钢蓝做结构 8%，
+  嫩芽绿 6% 点睛负责爽朗，奶油黄 4% 替白添柔和，深墨锚负责正文可读。
+  色相跨 60–210°，破单色相单调；正文锚 #1B3A4B 对白 11.98:1（WCAG AAA）。
+  data-theme="dark" 为同色相降饱和的深钢蓝变体，避免高明度色在深底刺眼。
+  内页遗留变量名（--black/--gray/--accent 等）保留并映射，
+  使文章页 / 列表页 / 关于页无需改结构即可统一主题。
+*/
+
+:root {
+	/* — 晴空五色阶（唯一色源）：白 / 天蓝 / 钢蓝 / 嫩芽绿 / 奶油黄 — */
+	--mist: #ffffff;      /* 纯白 · 主背景（面积 58%） */
+	--celadon: #eaf4ff;   /* 淡天蓝 · 次级背景 */
+	--jade: #99ccff;      /* 天蓝 · 中间调 / 结构主色（面积 24%） */
+	--whisper: #cce4ff;   /* 浅天蓝 · 淡分隔 */
+	--ivory: #f5faff;     /* 近白天蓝 · 正文面板 */
+
+	/* — 暖调：蓝绿补色方向的高亮有彩，代替纯白（评审丙方案）— */
+	--cream: #ffffcc;     /* 奶油黄 · 星点高光 / 替白（面积 4%） */
+	--gold: #e8d98a;      /* 奶油金 · 封面烫印 */
+	--gold-hi: #fff7c4;   /* 浅奶油金 · 高光 */
+
+	/* — 结构色与信号色：钢蓝可读，嫩芽绿只做点睛 — */
+	--signal: #4a80b8;    /* 钢蓝深阶 · 唯一信号色，对白 4.14:1 */
+	--signal-bright: #6699cc; /* 钢蓝 · 星野 / 进度高光 */
+	--sprout: #ccff99;    /* 嫩芽绿 · 点睛色，严禁做正文（对白 1.15:1） */
+	--accent: var(--signal);
+	--accent-dark: #2e5b85;
+
+	/* — 语义令牌（明亮默认）— */
+	--bg: var(--mist);
+	--bg-soft: var(--celadon);
+	--panel: rgba(255, 255, 255, 0.86);
+	--text: #1b3a4b;      /* 深墨锚 · 对白 11.98:1 */
+	--text-dim: #4a7394;  /* 对白 5.03:1 */
+	--text-faint: #6a91ad;/* 对白 3.35:1，仅用于非正文弱化信息 */
+	--line: rgba(74, 128, 184, 0.18);
+	--shadow: 0 16px 40px rgba(27, 58, 75, 0.1);
+	--glow: rgba(153, 204, 255, 0.24);
+
+	/* — 兼容别名：1 = 信号色，2/3 = 同色阶深浅，不引入第四种强调 — */
+	--accent1: var(--signal);
+	--accent2: var(--jade);
+	--accent3: var(--accent-dark);
+	--glow1: rgba(74, 128, 184, 0.14);
+	--glow2: rgba(255, 255, 204, 0.7);
+	--ok: var(--text-dim);
+
+	/* — 遗留变量映射（内页 uses rgb(var(--gray)) 形式）— */
+	--black: 27, 58, 75;          /* → 主文字 深墨锚 */
+	--gray: 74, 115, 148;         /* → 次级文字 */
+	--gray-light: 234, 244, 255;  /* → 次级浅底 淡天蓝 */
+	--gray-dark: 27, 58, 75;      /* → 正文 */
+	--gray-gradient: var(--mist), var(--bg-soft);
+	--box-shadow: 0 2px 6px rgba(27, 58, 75, 0.06), 0 8px 24px rgba(27, 58, 75, 0.09), 0 16px 32px rgba(27, 58, 75, 0.12);
+
+	/* — 书本纸张令牌 — */
+	--paper: #f5faff;
+	--paper-2: #ffffff;
+	--paper-edge: #cce4ff;
+	--ink: #1b3a4b;
+	--ink-dim: #4a7394;
+	--ink-faint: #7a9cb8;
+	--cover: #356894;
+	--cover-2: #234b6e;
+
+	color-scheme: light;
+}
+
+/* 显式明亮：与默认同源，供从深色切回时保持一致的浅色观感 */
+:root[data-theme='light'] {
+	--bg: var(--mist);
+	--bg-soft: var(--celadon);
+	--panel: rgba(255, 255, 255, 0.86);
+	--text: #1b3a4b;
+	--text-dim: #4a7394;
+	--text-faint: #6a91ad;
+	--line: rgba(74, 128, 184, 0.18);
+	--shadow: 0 16px 40px rgba(27, 58, 75, 0.1);
+	--glow: rgba(153, 204, 255, 0.24);
+	--signal: #4a80b8;
+	--signal-bright: #6699cc;
+	--sprout: #ccff99;
+	--accent: var(--signal);
+	--accent-dark: #2e5b85;
+	--accent1: var(--signal);
+	--accent2: var(--jade);
+	--accent3: var(--accent-dark);
+	--glow1: rgba(74, 128, 184, 0.14);
+	--glow2: rgba(255, 255, 204, 0.7);
+	--ok: var(--text-dim);
+
+	--black: 27, 58, 75;
+	--gray: 74, 115, 148;
+	--gray-light: 234, 244, 255;
+	--gray-dark: 27, 58, 75;
+	--gray-gradient: var(--mist), #eaf4ff;
+	--box-shadow: 0 2px 6px rgba(27, 58, 75, 0.06), 0 8px 24px rgba(27, 58, 75, 0.09), 0 16px 32px rgba(27, 58, 75, 0.12);
+
+	color-scheme: light;
+}
+
+/* 深钢蓝变体：同色相降饱和，去掉高明度色在深底的眩光（评审选定） */
+:root[data-theme='dark'] {
+	--bg: #142c42;
+	--bg-soft: #1c3e5b;
+	--panel: rgba(168, 201, 232, 0.08);
+	--text: #eaf3ff;
+	--text-dim: #a8c4e0;
+	--text-faint: #819db8;
+	--line: rgba(168, 201, 232, 0.14);
+	--shadow: 0 16px 40px rgba(6, 18, 32, 0.45);
+	--glow: rgba(74, 128, 184, 0.18);
+	--signal: #8fc2f0;
+	--signal-bright: #8fc2f0;
+	--sprout: #a8d98a;       /* 降饱和嫩芽绿，深底柔和不刺眼 */
+	--accent: var(--signal);
+	--accent-dark: #6fa0ce;
+	--accent1: var(--signal);
+	--accent2: #7fa5c8;
+	--accent3: var(--accent-dark);
+	--glow1: rgba(74, 128, 184, 0.16);
+	--glow2: rgba(232, 217, 138, 0.08);
+	--ok: var(--text-dim);
+
+	--black: 234, 243, 255;
+	--gray: 168, 196, 224;
+	--gray-light: 28, 62, 91;
+	--gray-dark: 234, 243, 255;
+	--gray-gradient: var(--bg), var(--bg-soft);
+	--box-shadow: 0 2px 6px rgba(6, 18, 32, 0.3), 0 8px 24px rgba(6, 18, 32, 0.36), 0 16px 32px rgba(6, 18, 32, 0.45);
+
+	color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+	font-family:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+		'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+	margin: 0;
+	padding: 0;
+	text-align: left;
+	background: var(--bg);
+	background-image: radial-gradient(ellipse 90% 40% at 50% -10%, var(--glow), transparent 65%);
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	color: rgb(var(--gray-dark));
+	font-size: 20px;
+	line-height: 1.7;
+	transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+main { width: 720px; max-width: calc(100% - 2em); margin: auto; padding: 3em 1em; }
+h1, h2, h3, h4, h5, h6 { margin: 0 0 0.5rem 0; color: rgb(var(--black)); line-height: 1.2; letter-spacing: -0.02em; }
+h1 { font-size: 3.052em; } h2 { font-size: 2.441em; } h3 { font-size: 1.953em; }
+h4 { font-size: 1.563em; } h5 { font-size: 1.25em; }
+strong, b { font-weight: 700; }
+a { color: var(--text); text-decoration-color: var(--line); text-underline-offset: 3px; }
+a:hover { color: var(--signal); }
+p { margin-bottom: 1em; }
+.prose p { margin-bottom: 2em; }
+textarea, input { font-size: 16px; }
+table { width: 100%; }
+img { max-width: 100%; height: auto; border-radius: 8px; }
+code { padding: 2px 5px; background-color: rgb(var(--gray-light)); border-radius: 4px; font-size: 0.9em; }
+pre { padding: 1.5em; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--line); overflow-x: auto; }
+pre > code { all: unset; }
+blockquote { border-left: 3px solid var(--line); padding: 0 0 0 20px; margin: 0; font-size: 1.2em; color: var(--text-dim); }
+hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
+@media (max-width: 720px) { body { font-size: 18px; } main { padding: 1em; } }
+
+/* ============================================================
+   文章页 · 纸页承续
+   定位：从摊开的书里抽出来的一张纸，而不是另一个站点。
+   3 条纪律：
+   1) 纸面只用白 → 近白天蓝的极缓过渡，不加图案、不加装饰线；
+   2) 蓝(#99ccff) → 绿(#ccff99) 相邻色相只出现在两处：
+      阅读燃料填充、章节序标末端圆点——面积合计 < 1%，不用来替代文字；
+   3) 正文一律深墨锚 #1b3a4b，任何彩色不得进入正文层级。
+   ============================================================ */
+:root {
+	--art-page: #ffffff;
+	--art-page-to: #f5faff;
+	--art-paper-line: rgba(74, 128, 184, 0.10);
+	--art-rule: rgba(74, 128, 184, 0.16);
+	--art-link: #2e5b85;       /* 对白 7.12:1，可做正文内链接 */
+	--art-link-hi: #4a80b8;    /* 对白 4.14:1，仅 hover */
+	--art-quote-bg: rgba(234, 244, 255, 0.55);
+	--art-quote-bar: #6699cc;
+	--art-code-bg: #f1f8ff;
+	--art-code-line: #d6e8fb;
+	--art-mark: rgba(255, 255, 204, 0.92);
+	--art-kicker: #2e5b85;
+	--art-scrim: rgba(239, 247, 255, 0.86);
+	--art-desk: #eff7ff;
+}
+
+:root[data-theme='dark'] {
+	--art-page: #162f47;
+	--art-page-to: #142c42;
+	--art-paper-line: rgba(168, 201, 232, 0.16);
+	--art-rule: rgba(168, 201, 232, 0.16);
+	--art-link: #a8d0f2;
+	--art-link-hi: #d3e8fb;
+	--art-quote-bg: rgba(143, 194, 240, 0.08);
+	--art-quote-bar: #4a80b8;
+	--art-code-bg: #10263a;
+	--art-code-line: rgba(168, 201, 232, 0.16);
+	--art-mark: rgba(232, 217, 138, 0.20);
+	--art-kicker: #8fc2f0;
+	--art-scrim: rgba(16, 38, 58, 0.86);
+	--art-desk: #0f2334;
+}
+
+/* — 阅读燃料条：3px 细槽，填充是蓝→绿相邻色相唯一的大面积出场 — */
+.art-fuel {
+	position: sticky;
+	top: 0;
+	z-index: 40;
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	height: 38px;
+	padding: 0 max(1.4rem, calc((100% - 820px) / 2 + 1.2rem));
+	background: var(--art-scrim);
+	backdrop-filter: blur(14px) saturate(1.15);
+	-webkit-backdrop-filter: blur(14px) saturate(1.15);
+	border-bottom: 1px solid var(--art-paper-line);
+}
+.art-fuel-label {
+	font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+	font-size: 0.68rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--art-kicker);
+	white-space: nowrap;
+}
+.art-fuel-label b { color: var(--text); font-weight: 600; letter-spacing: 0.04em; }
+.art-fuel-track {
+	position: relative;
+	flex: 1;
+	height: 3px;
+	border-radius: 999px;
+	background: rgba(74, 128, 184, 0.14);
+	overflow: hidden;
+}
+.art-fuel-fill {
+	height: 100%;
+	width: 0;
+	border-radius: inherit;
+	background: linear-gradient(90deg, #99ccff 0%, #b6e8cc 62%, #ccff99 100%);
+	box-shadow: 0 0 10px rgba(153, 204, 255, 0.55);
+	transition: width 0.12s linear;
+}
+:root[data-theme='dark'] .art-fuel-track { background: rgba(168, 201, 232, 0.14); }
+:root[data-theme='dark'] .art-fuel-fill {
+	background: linear-gradient(90deg, #4a80b8 0%, #7fc0c9 62%, #a8d98a 100%);
+	box-shadow: 0 0 10px rgba(74, 128, 184, 0.5);
+}
+
+/* — 纸面：淡蓝天托一张白纸，纸边必须看得见，否则只是「一片白」 — */
+.art-main {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 0 0 clamp(2rem, 4vw, 3.4rem);
+	background: var(--art-desk);
+}
+.art-paper {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 820px;
+	margin: 0 auto;
+	padding: clamp(2.2rem, 5vw, 4.2rem) clamp(1.15rem, 4.4vw, 3.2rem) clamp(2.6rem, 5vw, 3.8rem);
+	background: linear-gradient(180deg, var(--art-page) 0%, var(--art-page) 62%, var(--art-page-to) 100%);
+	box-shadow: 0 0 0 1px var(--art-paper-line), 0 36px 64px -46px rgba(27, 58, 75, 0.45);
+}
+:root[data-theme='dark'] .art-paper { box-shadow: 0 0 0 1px var(--art-paper-line), 0 40px 80px -50px rgba(0, 0, 0, 0.6); }
+
+/* — 题头 — */
+.art-head { margin: 0 0 clamp(2rem, 3.4vw, 2.9rem); }
+.art-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.62rem;
+	margin: 0 0 1.15rem;
+	font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+	font-size: 0.66rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--art-kicker);
+}
+.art-meta i {
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.5;
+	font-style: normal;
+}
+.art-meta em { font-style: normal; color: var(--text-dim); letter-spacing: 0.06em; }
+.art-title {
+	margin: 0;
+	font-size: clamp(1.66rem, 3.1vw, 2.3rem);
+	line-height: 1.3;
+	letter-spacing: 0.004em;
+	font-weight: 800;
+	color: var(--text);
+	text-wrap: balance;
+}
+.art-desc {
+	margin: 0.95rem 0 0;
+	font-size: 0.94rem;
+	line-height: 1.78;
+	color: var(--text-dim);
+	text-wrap: pretty;
+}
+.art-head-rule {
+	display: block;
+	width: clamp(56px, 8vw, 78px);
+	height: 3px;
+	margin: 1.55rem 0 0;
+	border-radius: 2px;
+	background: linear-gradient(90deg, #4a80b8, #8fcf7a);
+}
+:root[data-theme='dark'] .art-head-rule { background: linear-gradient(90deg, #4a80b8, #a8d98a); }
+
+/* — 正文：所有彩色退出，只剩墨色与呼吸 — */
+.art-body { color: var(--text); }
+.art-body p { margin: 0 0 1.5em; line-height: 1.8; }
+.art-body h2 {
+	position: relative;
+	margin: 2.4em 0 0.85em;
+	padding-left: 0.72em;
+	font-size: 1.46em;
+	line-height: 1.38;
+	font-weight: 700;
+	letter-spacing: 0.012em;
+	color: var(--text);
+	text-wrap: balance;
+}
+.art-body h2::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.2em;
+	bottom: 0.2em;
+	width: 3px;
+	border-radius: 2px;
+	background: var(--art-quote-bar);
+}
+.art-body h3 { margin: 1.7em 0 0.6em; font-size: 1.14em; line-height: 1.5; font-weight: 700; color: var(--text); }
+.art-body h4 { margin: 1.4em 0 0.5em; font-size: 1em; font-weight: 700; color: var(--text); }
+.art-body strong, .art-body b {
+	font-weight: 700;
+	color: var(--text);
+	background: linear-gradient(transparent 58%, var(--art-mark) 58%);
+	padding: 0 0.06em;
+}
+.art-body a {
+	color: var(--art-link);
+	text-decoration: underline;
+	text-decoration-color: rgba(46, 91, 133, 0.32);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.22em;
+	transition: color 0.2s, text-decoration-color 0.2s;
+}
+.art-body a:hover { color: var(--art-link-hi); text-decoration-color: currentColor; }
+:root[data-theme='dark'] .art-body a { text-decoration-color: rgba(168, 208, 242, 0.34); }
+
+.art-body ul, .art-body ol { margin: 0 0 1.5em; padding-left: 1.25em; }
+.art-body li { margin: 0.34em 0; line-height: 1.78; }
+.art-body ul > li::marker { color: var(--art-kicker); }
+
+.art-body blockquote {
+	margin: 2em 0;
+	padding: 1.1em 1.35em;
+	border-left: 2px solid var(--art-quote-bar);
+	border-radius: 0 5px 5px 0;
+	background: var(--art-quote-bg);
+	font-size: 1em;
+	line-height: 1.82;
+	color: var(--text-dim);
+	font-style: normal;
+}
+.art-body blockquote p:last-child { margin-bottom: 0; }
+.art-body hr { margin: 2.6em auto; border: none; border-top: 1px solid var(--art-rule); width: 100%; }
+
+/* — 代码：浅底卡片，跟随主题；Shiki 双主题变量在此落地 — */
+.art-body pre {
+	margin: 1.7em 0;
+	padding: 1.05em 1.2em;
+	border: 1px solid var(--art-code-line);
+	border-radius: 6px;
+	font-size: 0.76em;
+	line-height: 1.78;
+	tab-size: 2;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	overflow-x: hidden;
+}
+.art-body pre > code { background: none; padding: 0; font-size: 1em; }
+.art-body :not(pre) > code {
+	padding: 0.1em 0.38em;
+	border-radius: 4px;
+	font-size: 0.87em;
+	font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+	background: rgba(153, 204, 255, 0.24);
+	color: var(--art-link);
+}
+:root[data-theme='dark'] .art-body :not(pre) > code { background: rgba(143, 194, 240, 0.14); }
+
+.astro-code {
+	background-color: var(--art-code-bg) !important;
+	color: var(--text) !important;
+	overflow-x: hidden !important;
+}
+/* 浅色下 Shiki 已写内联 color；深色需用 !important 抢回 --shiki-dark */
+:root[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; }
+
+.art-body table { width: 100%; margin: 1.8em 0; border-collapse: collapse; font-size: 0.88em; }
+.art-body th, .art-body td { padding: 0.6em 0.7em; border-bottom: 1px solid var(--art-rule); text-align: left; }
+.art-body th { font-weight: 700; color: var(--text); background: var(--art-quote-bg); }
+.art-body img { border-radius: 3px; }
+
+@media (max-width: 720px) {
+	.art-paper { box-shadow: none; }
+	.art-body h2 { font-size: 1.34em; }
+}
+
+/* ============================================================
+   主题开关 —— 书外页：视口右上；书内页：右页右上角（overlay 层）
+   ============================================================ */
+.theme-toggle {
+	position: fixed; top: 18px; right: 20px; z-index: 120;
+	width: 44px; height: 44px; border-radius: 50%;
+	border: 1px solid var(--line); background: var(--panel);
+	backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+	color: var(--text); font-size: 1.15rem; cursor: pointer;
+	display: grid; place-items: center;
+	transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.theme-toggle:hover { transform: translateY(-3px) rotate(-15deg); border-color: var(--signal); box-shadow: 0 0 18px rgba(74,128,184,.35); }
+.theme-toggle .ico-sun { display: none; }
+.theme-toggle[data-theme='light'] .ico-moon { display: none; }
+.theme-toggle[data-theme='light'] .ico-sun { display: inline; }
+/* 无 JS 时开关点击无效，直接隐藏，避免死按钮 */
+html:not(.js) .theme-toggle { display: none; }
+
+/* ============================================================
+   文章星野 —— 确定性散布 / 亮暗星 / 异步闪烁 / 信息卡
+   节点是 SSR 的真实 <a> 链接，纯 CSS 即可见、可闪、可点
+   ============================================================ */
+.gallery { position: relative; width: 100%; }
+.gallery .wheel-controls { display: none; justify-content: center; flex-wrap: wrap; gap: 0.55rem; margin-top: 1rem; }
+.gallery.gallery-ready .wheel-controls { display: flex; }
+.gallery .wheel-controls button {
+	font: inherit; font-size: 0.82rem; padding: 0.35em 0.9em; border-radius: 999px;
+	border: 1px solid var(--line); background: var(--panel); color: var(--text-dim);
+	cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.gallery .wheel-controls button:hover { color: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
+.gallery .wheel-hint { align-self: center; font-size: 0.78rem; color: var(--text-faint); }
+
+.star-field {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	min-height: 360px;
+	z-index: 30;                 /* 星图前景层 */
+	touch-action: pan-y;
+}
+/* 远景星云：大块低透明，静态 CSS，不依赖脚本 */
+.star-nebula {
+	position: absolute; inset: 0; z-index: 0; pointer-events: none;
+	background:
+		radial-gradient(ellipse 34% 32% at 24% 30%, rgba(74,128,184,.34), transparent 72%),
+		radial-gradient(ellipse 30% 40% at 74% 66%, rgba(74,128,184,.16), transparent 70%),
+		radial-gradient(ellipse 46% 44% at 52% 52%, rgba(74,128,184,.20), transparent 76%);
+	filter: blur(6px);
+}
+.star-field.stars-lit .star-nebula { opacity: 1; }
+
+/* 装饰暗星：纯 CSS 闪烁，不接收指针 */
+.star-dust {
+	position: absolute;
+	left: var(--x); top: var(--y);
+	width: var(--dsize); height: var(--dsize);
+	border-radius: 50%;
+	background: var(--drift);
+	box-shadow: 0 0 6px 1px rgba(168,201,232,.5);
+	pointer-events: none;
+	animation: star-twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* 文章亮星：真实链接 */
+.star-node {
+	position: absolute;
+	left: var(--x); top: var(--y);
+	width: 40px; height: 40px;
+	margin: 0;
+	display: grid; place-items: center;
+	text-decoration: none; color: inherit;
+	transform: translate(-50%, -50%) translate(var(--px, 0px), var(--py, 0px));
+	transition: transform .35s cubic-bezier(.2,.8,.2,1);
+	cursor: pointer;
+}
+.star-node:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 50%; }
+
+/* 闪烁只作用在光晕层，且只动 opacity 与 scale */
+.star-glow {
+	position: relative;
+	width: calc(var(--size) * 3.4);
+	height: calc(var(--size) * 3.4);
+	display: grid; place-items: center;
+	animation: star-twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+@keyframes star-twinkle {
+	0%, 100% { opacity: var(--tw-min, .35); transform: scale(.86); }
+	50%      { opacity: 1;                   transform: scale(1.12); }
+}
+/* 叠层同心光晕 */
+.star-halo {
+	position: absolute; inset: 0; border-radius: 50%;
+	background: radial-gradient(circle,
+		rgba(255,255,204,.9) 0%, rgba(74,128,184,.55) 14%, rgba(74,128,184,.18) 38%, transparent 70%);
+	filter: blur(1px);
+}
+.star-core {
+	position: relative;
+	width: var(--size); height: var(--size); border-radius: 50%;
+	background: var(--cream);   /* 奶油黄替白（评审丙方案）：柔和不刺眼 */
+	box-shadow: 0 0 8px 2px rgba(255,255,204,.9), 0 0 22px 6px var(--signal), 0 0 46px 14px rgba(74,128,184,.45);
+}
+/* 十字星芒：最亮的 2–3 颗 */
+.star-flare { position: absolute; width: calc(var(--size) * 4.6); height: calc(var(--size) * 4.6); pointer-events: none; }
+.star-flare::before, .star-flare::after {
+	content: ''; position: absolute; left: 50%; top: 50%;
+	background: linear-gradient(90deg, transparent, var(--sprout), transparent);
+	transform: translate(-50%, -50%);
+}
+.star-flare::before { width: 100%; height: 1.5px; }
+.star-flare::after { width: 1.5px; height: 100%; background: linear-gradient(0deg, transparent, var(--sprout), transparent); }
+
+/* 信息卡：标题默认不显示，hover / 焦点 / 选中才浮出 */
+.star-card {
+	position: absolute; left: 50%; top: calc(100% + 2px);
+	transform: translateX(-50%) translateY(6px);
+	min-width: 150px; max-width: 230px;
+	display: flex; flex-direction: column; gap: 0.2rem;
+	padding: 0.6rem 0.8rem; border-radius: 10px;
+	background: var(--bg-soft); border: 1px solid var(--line);
+	box-shadow: var(--shadow);
+	opacity: 0; pointer-events: none;
+	transition: opacity .25s, transform .25s;
+	z-index: 5;
+}
+.star-card-title { font-size: 0.85rem; line-height: 1.35; color: var(--text); font-weight: 650; }
+.star-card-date { font-size: 0.7rem; color: var(--text-faint); }
+.star-card-open { font-size: 0.75rem; color: var(--signal); margin-top: 0.2rem; }
+.star-node:hover .star-card,
+.star-node:focus-visible .star-card,
+.star-node.is-selected .star-card { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 选中态：闪烁暂停、亮度固定、轻微放大、信息卡常显 */
+.star-node.is-selected .star-glow { animation: none; opacity: 1; transform: scale(1.28); }
+.star-node.is-selected .star-core { box-shadow: 0 0 10px 3px var(--cream), 0 0 28px 9px var(--signal), 0 0 60px 20px rgba(74,128,184,.6); }
+.star-node.is-selected .star-card { border-color: var(--signal); }
+
+@media (max-width: 820px) {
+	.star-dust:nth-child(n + 18) { display: none; }
+	.star-field { aspect-ratio: 4 / 5; min-height: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	/* 减少动效：不闪烁、不漂移，星点静态点亮 */
+	.star-dust { animation: none !important; opacity: .5; }
+	.star-glow { animation: none !important; opacity: 1; transform: scale(1); }
+	.star-node.is-selected .star-glow { opacity: 1; transform: scale(1.28); }
+}
+
+/* ============================================================
+   书外星野独立页（/blog）—— 给星野一个舞台底
+   ============================================================ */
+.outer-starmap .star-field {
+	aspect-ratio: 16 / 10;
+	border-radius: 18px;
+	background: radial-gradient(ellipse 60% 70% at 50% 45%, rgba(74,128,184,.18), transparent 78%);
+}
+
+/* ============================================================
+   书本首页 —— z 序（全部在 .bk-book 内）：
+   暗场 2 · 常驻书壳 5 · 书页 10 · 星雾 20 · 星图 30 · 控件 120 · 开场拦截 210
+   书壳自始至终在纸页之下：封面从翻开到摊平全程可观测，且是同一本书连续展开。
+   ============================================================ */
+body.book-page { overflow: hidden; }
+.bk-anchor { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.bk-book {
+	position: fixed; inset: 0; z-index: 1;
+	display: grid; place-items: center;
+	perspective: 1800px;
+	perspective-origin: 50% 46%;
+}
+
+/* 星雾画布：全屏，书缝 → 星野，仅在星盘态激活 */
+.bk-mist {
+	position: fixed; inset: 0; z-index: 20;
+	width: 100%; height: 100%;
+	pointer-events: none; opacity: 0;
+	transition: opacity .4s ease;
+}
+.bk-mist.is-active { opacity: 1; }
+
+/* ---------- 摊开的双页 ---------- */
+.bk-spread {
+	position: relative; z-index: 10;
+	/* 略缩于视口：给「晨光观星台」场景层留出可见带。
+	   旧尺寸 1180px 在 1440 视口只剩 130px 边，且被下方的 90px 投影吃掉，
+	   背景几乎不可见；缩到 1120 后左右各 160px，背景才有呼吸空间。 */
+	width: min(1120px, 90vw);
+	height: min(73vh, 660px);
+	display: grid; grid-template-columns: 1fr 1fr;
+	transform-style: preserve-3d;
+	transform: rotateX(3deg);
+	/* 投影收敛：模糊 90px→62px、不透明度 .55→.4。
+	   模糊半径若大于书外可见带宽度，会在书四周糊出一圈暗影把背景压黑。 */
+	box-shadow: 0 28px 62px rgba(6,18,32,.4), 0 6px 18px rgba(6,18,32,.3);
+	border-radius: 6px 12px 12px 6px;
+	transition: filter .8s ease, transform .8s cubic-bezier(.2,.8,.2,1), opacity .8s ease;
+}
+.bk-page {
+	position: relative;
+	background: linear-gradient(105deg, var(--paper-edge) 0%, var(--paper) 6%, var(--paper-2) 50%, var(--paper) 94%, var(--paper-edge) 100%);
+	color: var(--ink);
+	overflow: hidden;
+}
+.bk-page-left { border-radius: 6px 0 0 6px; box-shadow: inset -22px 0 40px rgba(27,58,75,.18); }
+.bk-page-right { border-radius: 0 12px 12px 0; box-shadow: inset 22px 0 40px rgba(27,58,75,.18); }
+.bk-page::after { /* 纸张细纹 */
+	content: ''; position: absolute; inset: 0; pointer-events: none;
+	background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(27,58,75,.012) 3px 4px);
+}
+.bk-page-inner {
+	position: relative; height: 100%;
+	display: flex; flex-direction: column;
+	padding: clamp(1.6rem, 3.6vw, 3.2rem) clamp(1.5rem, 3.4vw, 3.4rem);
+}
+.bk-page-head, .bk-page-foot { display: flex; align-items: center; justify-content: space-between; }
+.bk-kicker { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; letter-spacing: 0.24em; color: var(--ink-faint); }
+.bk-folio { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--ink-faint); }
+.bk-page-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(27,58,75,.1); font-size: 0.72rem; color: var(--ink-faint); }
+.bk-foot-mark { color: var(--signal); }
+
+/* 左页：卷首序言 */
+.bk-prologue { margin: auto 0; max-width: 30em; }
+.bk-prologue-eyebrow { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; letter-spacing: 0.2em; color: var(--ink-faint); margin: 0 0 1.4rem; }
+.bk-prologue-title { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.18; margin: 0; color: var(--ink); letter-spacing: 0.02em; font-weight: 800; }
+.bk-prologue-title em { font-style: normal; color: var(--signal); }
+.bk-prologue-rule { display: block; width: 3.2em; height: 2px; background: var(--signal); margin: 1.5rem 0; }
+.bk-prologue-lead { font-size: clamp(1.05rem, 1.9vw, 1.35rem); color: var(--ink); margin: 0 0 1.3rem; font-weight: 600; }
+.bk-prologue-body { font-size: 0.95rem; line-height: 1.9; color: var(--ink-dim); margin: 0 0 1.3rem; }
+.bk-prologue-hint { font-size: 0.88rem; line-height: 1.85; color: var(--ink-faint); margin: 0; }
+.bk-prologue-em { color: var(--signal); font-weight: 600; }
+
+/* 中缝 */
+.bk-gutter { position: absolute; left: 50%; top: 0; bottom: 0; width: 46px; transform: translateX(-50%); z-index: 12; pointer-events: none;
+	background: linear-gradient(90deg, transparent, rgba(27,58,75,.16) 42%, rgba(27,58,75,.22) 50%, rgba(27,58,75,.16) 58%, transparent); }
+.bk-gutter-thread { position: absolute; left: 50%; top: 6%; bottom: 6%; width: 1px; background: rgba(27,58,75,.14); }
+
+/* 右页：目录（页内滚动） */
+.bk-page-inner-toc { padding-left: clamp(2rem, 4vw, 3.6rem); }
+.bk-toc-scroll { flex: 1; overflow-y: auto; margin: 1.6rem 0; padding-right: 0.6rem; scrollbar-width: thin; scrollbar-color: var(--signal) transparent; }
+.bk-toc-scroll::-webkit-scrollbar { width: 6px; }
+.bk-toc-scroll::-webkit-scrollbar-track { background: transparent; }
+.bk-toc-scroll::-webkit-scrollbar-thumb { background: var(--signal); border-radius: 6px; opacity: .5; }
+.bk-toc { list-style: none; margin: 0; padding: 0; }
+.bk-toc li { padding: 0.55rem 0; border-bottom: 1px dashed rgba(27,58,75,.12); }
+.bk-toc-row { display: flex; align-items: baseline; gap: 0.7rem; text-decoration: none; color: var(--ink); transition: color .2s; }
+.bk-toc-row:hover { color: var(--signal); }
+.bk-toc-no { font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; color: var(--ink-faint); flex: 0 0 auto; }
+.bk-toc-title { font-size: 0.98rem; font-weight: 600; line-height: 1.4; flex: 0 1 auto; }
+.bk-toc-dots { flex: 1 1 auto; border-bottom: 1px dotted rgba(27,58,75,.3); min-width: 1.2rem; transform: translateY(-0.25em); }
+.bk-toc-page { font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; color: var(--ink-faint); flex: 0 0 auto; }
+.bk-toc-date { display: block; margin: 0.2rem 0 0 2.1rem; font-size: 0.72rem; color: var(--ink-faint); }
+
+/* 翻页 3D 页片：右页绕中缝翻起。
+   双面结构 —— 正面是目录纸背，翻过 90° 后背面朝向访客，露出星野微光，
+   呼应「翻开这一页 → 星雾从书缝涌出」。rotateY / opacity 由 book-timeline.ts
+   逐帧写入内联样式（不再用 CSS keyframe，避免与时间轴抢同一属性）。 */
+.bk-turn-leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; z-index: 14;
+	transform-origin: left center; transform-style: preserve-3d; pointer-events: none; opacity: 0; }
+.bk-turn-leaf-face, .bk-turn-leaf-back {
+	position: absolute; inset: 0; border-radius: 0 12px 12px 0;
+	backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.bk-turn-leaf-face {
+	background: linear-gradient(105deg, var(--paper-edge), var(--paper-2) 40%, var(--paper) 100%);
+	box-shadow: -18px 0 40px rgba(27,58,75,.2), inset 18px 0 30px rgba(27,58,75,.12);
+}
+/* 背面：深钢蓝书页 + 星云 + 星点，翻过去即是星野的预告 */
+.bk-turn-leaf-back {
+	transform: rotateY(180deg);
+	background:
+		radial-gradient(ellipse 42% 38% at 34% 30%, rgba(74,128,184,.28), transparent 72%),
+		radial-gradient(ellipse 36% 44% at 72% 68%, rgba(74,128,184,.34), transparent 74%),
+		linear-gradient(150deg, #193a55 0%, #10263a 60%, #0b1e30 100%);
+	box-shadow: inset 18px 0 34px rgba(6,18,32,.4);
+}
+.bk-turn-leaf-back::after {
+	content: ""; position: absolute; inset: 0; border-radius: inherit;
+	background-image:
+		radial-gradient(rgba(234,244,255,.85) .8px, transparent 1.2px),
+		radial-gradient(rgba(168,201,232,.6) .7px, transparent 1.1px);
+	background-size: 46px 52px, 31px 37px;
+	background-position: 12px 18px, 33px 9px;
+	opacity: .55;
+}
+
+/* ---------- 星图态：书保持摊开为背景，星野立体浮于其上 ---------- */
+.bk-starmap {
+	position: absolute; z-index: 30;
+	width: min(1180px, 94vw); height: min(78vh, 720px);
+	display: flex; flex-direction: column;
+	padding: clamp(1.4rem, 3vw, 2.6rem) clamp(1.4rem, 3vw, 3rem);
+	opacity: 0; visibility: hidden; pointer-events: none;
+	transform: translateZ(40px) scale(.97);
+	transition: opacity .6s ease, transform .8s cubic-bezier(.2,.8,.2,1), visibility .6s;
+}
+.bk-starmap-glow { position: absolute; inset: 6% 8%; z-index: -1; border-radius: 50%;
+	background: radial-gradient(ellipse at 50% 45%, rgba(74,128,184,.26), rgba(12,38,58,.55) 72%, transparent 82%);
+	filter: blur(10px); pointer-events: none; }
+.bk-starmap-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.bk-starmap-head .bk-kicker { color: var(--text-dim); }
+.bk-starmap-sub { font-size: 0.82rem; color: var(--text-faint); }
+.bk-starmap-body { flex: 1; min-height: 0; display: grid; place-items: center; }
+.bk-starmap-body .star-field { aspect-ratio: auto; width: 100%; height: 100%; min-height: 0;
+	filter: drop-shadow(0 18px 30px rgba(6,18,32,.5)); }
+
+/* 星盘态：书压暗 + 景深虚化 + 略缩退后景 */
+body[data-book-view='stars'] .bk-spread,
+html:not(.js) #stars-view:target ~ .bk-book .bk-spread {
+	filter: brightness(.42) blur(2.6px) saturate(.82);
+	transform: rotateX(3deg) scale(.965);
+	opacity: .85;
+}
+body[data-book-view='stars'] .bk-starmap,
+html:not(.js) #stars-view:target ~ .bk-book .bk-starmap {
+	opacity: 1; visibility: visible; pointer-events: auto;
+	transform: translateZ(60px) scale(1);
+}
+
+/* ---------- 控件 overlay 层（不参与书页变换 / 压暗） ---------- */
+.bk-controls { position: absolute; inset: 0; z-index: 120; pointer-events: none; }
+.bk-controls > * { pointer-events: auto; }
+.bk-controls .theme-toggle.in-book {
+	position: absolute; top: max(4%, 22px); right: 4%;
+}
+.bk-return, .bk-flip {
+	position: absolute;
+	font-size: 0.9rem; letter-spacing: 0.06em;
+	text-decoration: none; cursor: pointer;
+	transition: opacity .35s ease, transform .25s, color .2s, border-color .2s, box-shadow .25s;
+}
+/* 左上返回：主操作，文字 + 信号色描边 */
+.bk-return {
+	left: 4%; top: max(4%, 22px);
+	color: var(--text); background: var(--panel);
+	border: 1px solid var(--signal); border-radius: 999px;
+	padding: 0.5em 1.15em; backdrop-filter: blur(12px);
+	box-shadow: 0 0 0 0 rgba(74,128,184,.25);
+}
+.bk-return:hover { color: var(--signal); transform: translateX(-3px); box-shadow: 0 0 18px rgba(74,128,184,.3); }
+/* 右下翻页：书页内的常驻按钮 */
+.bk-flip {
+	right: 4%; bottom: max(4%, 22px);
+	color: var(--ink); background: rgba(255,255,204,.9);
+	border: 1px solid rgba(27,58,75,.16); border-radius: 999px;
+	padding: 0.6em 1.3em; font-weight: 650;
+	box-shadow: 0 8px 22px rgba(6,18,32,.3);
+}
+.bk-flip span { color: var(--signal); }
+.bk-flip:hover { transform: translateY(-3px); border-color: var(--signal); box-shadow: 0 12px 30px rgba(6,18,32,.4); }
+
+/* 两态控件显隐 */
+.bk-return { opacity: 0; pointer-events: none !important; }
+.bk-flip { opacity: 1; }
+body[data-book-view='stars'] .bk-return,
+html:not(.js) #stars-view:target ~ .bk-book .bk-return { opacity: 1; pointer-events: auto !important; }
+body[data-book-view='stars'] .bk-flip,
+html:not(.js) #stars-view:target ~ .bk-book .bk-flip { opacity: 0; pointer-events: none !important; }
+
+/* ---------- 书外页出口 ---------- */
+.bk-exits { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 120;
+	display: flex; gap: 0.8rem; justify-content: center; align-items: center;
+	font-size: 0.78rem; pointer-events: auto; }
+.bk-exits a { color: var(--text-faint); text-decoration: none; transition: color .2s; }
+.bk-exits a:hover { color: var(--signal); }
+.bk-exits span { color: var(--line); }
+
+/* ---------- 开场：实体精装书（DOM 常驻，播完也不销毁） ----------
+   开场时本层是最上层暗场舞台（z 210，盖住纸页 / 星雾 / 控件）；
+   结束时**不 display:none**，只把 z-index 降到纸页之下（z 5）并交出 pointer-events，
+   于是封面书壳退为摊开双页下方的「封皮底衬」——封面从翻开到展开全程可观测，
+   且与展示的纸页是同一本书（同一尺寸基准、同一中缝、同一条时间轴）。
+   无 JS：head 里不会加 .boot，本层保持 display:none，直接落目录双页静态帧。 */
+.bk-intro { display: none; }
+html.boot:not(.boot-done) .bk-intro {
+	display: grid; place-items: center;
+	position: fixed; inset: 0; z-index: 210;
+	background: transparent;   /* 暗场交给 .bkcv-veil 单独渐隐 */
+	overflow: hidden;
+	pointer-events: auto;      /* 开场点击任意处可跳过 */
+}
+/* 暗场层播完即退：书壳已独立常驻，隐藏本层不会让封面消失 */
+html.boot-done .bk-intro { display: none; }
+/* 开场期间控件 / 书外出口先收起；暗场 z 2 盖不住 z 120，用显隐规则明确收口。
+   boot-done 后规则失效，控件自动恢复（无需 JS 逐个点亮）。 */
+html.boot:not(.boot-done) .bk-controls,
+html.boot:not(.boot-done) .bk-exits { opacity: 0; pointer-events: none; }
+
+
+/* 有 JS 开场未完成：双页先隐藏（只 opacity，不裁切、不位移），
+   由时间轴与「封面绕脊翻开」共享同一 t0 原地淡显 —— 不是另起一套页面滑入。
+   同时禁用 .8s transition，避免逐帧内联改动排队启动过渡造成抖动。 */
+html.boot.book-animating:not(.boot-done) .bk-spread {
+	opacity: 0;
+	transition: none;
+}
+/* boot-done 后时间轴清掉内联样式，CSS 基础态自动接管（opacity 1、rotateX(3deg)）。
+   此处**不再**写 transform/opacity：否则其权重(0,2,2)会盖过星盘态
+   body[data-book-view='stars'] .bk-spread(0,2,1)，令书无法压暗缩放。 */
+
+/* 纯 CSS 安全兜底：若 book.ts 加载失败、boot-done 永不到来，4s 后自动跳过开场，
+   避免永久黑屏。正常路径 2.95s 即加 boot-done，:not(.boot-done) 不再匹配，兜底不触发。
+   兜底要同时处理：暗场退去、纸页显现、控件恢复、开场拦截层撤走。 */
+@keyframes bk-failsafe-intro { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@keyframes bk-failsafe-veil { to { opacity: 0; } }
+@keyframes bk-failsafe-spread { to { opacity: 1; } }
+@keyframes bk-failsafe-ui { to { opacity: 1; } }
+@keyframes bk-failsafe-exits { to { opacity: 1; pointer-events: auto; } }
+html.boot.book-animating:not(.boot-done) .bk-intro { animation: bk-failsafe-intro .6s ease-in 4s forwards; }
+html.boot.book-animating:not(.boot-done) .bkcv-veil { animation: bk-failsafe-veil .6s ease-in 4s forwards; }
+html.boot.book-animating:not(.boot-done) .bk-spread { animation: bk-failsafe-spread .6s ease-out 4s forwards; }
+html.boot.book-animating:not(.boot-done) .bk-controls { animation: bk-failsafe-ui .6s ease-out 4s forwards; }
+html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exits .6s ease-out 4s forwards; }
+
+/* ---------- 书外独立页通用 ---------- */
+.outer-page { min-height: 100vh; }
+.outer-nav { display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap;
+	padding: 1.1rem clamp(1rem, 5vw, 3rem); border-bottom: 1px solid var(--line);
+	font-size: 0.85rem; }
+.outer-nav a { color: var(--text-faint); text-decoration: none; transition: color .2s; }
+.outer-nav a:hover, .outer-nav a.current { color: var(--signal); }
+.outer-nav .spacer { flex: 1; }
+.outer-main { width: min(860px, calc(100% - 3rem)); margin: 0 auto; padding: clamp(2rem, 6vw, 4rem) 0 5rem; }
+.outer-title { font-size: clamp(1.8rem, 4.6vw, 2.8rem); margin: 0 0 0.4rem; }
+.outer-lead { color: var(--text-faint); margin: 0 0 2rem; }
+.outer-section { margin-bottom: 2.6rem; }
+.outer-section h2 { font-size: 1.35rem; margin: 0 0 1rem; }
+.outer-section p { color: var(--text-dim); line-height: 1.9; }
+
+/* ---------- 响应式：窄屏双页堆叠为单页 ---------- */
+@media (max-width: 820px) {
+	body.book-page { overflow: auto; }
+	.bk-book { position: relative; inset: auto; min-height: 100vh; display: block; padding: 3.6rem 0 4rem; perspective: none; }
+	.bk-spread { width: min(560px, 92vw); height: auto; margin: 0 auto; grid-template-columns: 1fr; transform: none; }
+	.bk-page-left { border-radius: 8px 8px 0 0; box-shadow: inset 0 -18px 34px rgba(27,58,75,.14); }
+	.bk-page-right { border-radius: 0 0 8px 8px; box-shadow: inset 0 18px 34px rgba(27,58,75,.14); }
+	.bk-page-inner { min-height: 62vh; }
+	.bk-gutter { display: none; }
+	.bk-turn-leaf { display: none; }
+	.bk-toc-scroll { max-height: 46vh; }
+	.bk-starmap { position: relative; inset: auto; width: min(560px, 92vw); height: auto; min-height: 62vh; margin: 1.5rem auto 0; transform: none; }
+	.bk-starmap-body .star-field { aspect-ratio: 4/5; height: auto; min-height: 420px; }
+	.bk-controls { position: fixed; }
+	.bk-controls .theme-toggle.in-book { position: fixed; top: 14px; right: 14px; }
+	.bk-return { position: fixed; left: 14px; top: 14px; }
+	.bk-flip { position: fixed; right: 14px; bottom: 14px; }
+	.bk-exits { position: static; margin-top: 1.5rem; }
+	body[data-book-view='stars'] .bk-spread, html:not(.js) #stars-view:target ~ .bk-book .bk-spread { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	/* 静态帧降级：时间轴直接 settle，双页立即常态可见，不播翻页 / 星雾 / 闪烁。
+	   选择器与上方开场规则保持一致，避免权重倒挂让 opacity:0 盖过降级态。 */
+	.bk-spread, .bk-starmap, .bk-mist, .star-node { transition-duration: .001ms !important; }
+	.bk-turn-leaf { display: none; }
+	html.boot.book-animating:not(.boot-done) .bk-spread { opacity: 1; transform: none; transition: none; }
+}
+
+.sr-only {
+	border: 0; padding: 0; margin: 0; position: absolute !important;
+	height: 1px; width: 1px; overflow: hidden;
+	clip: rect(1px 1px 1px 1px); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ===== 文章转场：「启封 · 展卷」载入层 + 目标页入场（书内典籍语汇） ===== */
+.page-veil {
+	position: fixed; inset: 0; z-index: 300;
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+	background: var(--bg); opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+}
+.page-veil.is-active { opacity: 1; pointer-events: auto; }
+.veil-disc {
+	position: relative; width: 96px; height: 96px; border-radius: 50%; border: 1px solid var(--line);
+	background: repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, var(--line) 9px 10px),
+		radial-gradient(circle at 50% 50%, var(--bg-soft), var(--bg) 80%);
+	animation: veil-spin 1.6s linear infinite;
+}
+.veil-disc::before {
+	content: ''; position: absolute; inset: -9px; border-radius: 50%;
+	background: repeating-conic-gradient(from 0deg, var(--line) 0deg 0.6deg, transparent 0.6deg 10deg);
+	-webkit-mask: radial-gradient(circle, transparent 0 88%, #000 89% 100%);
+	mask: radial-gradient(circle, transparent 0 88%, #000 89% 100%);
+}
+.veil-disc-dot { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; border-radius: 50%;
+	background: var(--signal); box-shadow: 0 0 18px var(--signal); transform: translate(-50%, -50%); }
+@keyframes veil-spin { to { transform: rotate(360deg); } }
+/* 同心刻度盘 = 星图仪意象（典籍/星象语汇），label 用衬线中文，字距收窄 */
+.veil-label { font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; font-size: 1rem; letter-spacing: 0.34em; text-indent: 0.34em; color: var(--text-dim); }
+.veil-track { width: 180px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.veil-track span { display: block; height: 100%; width: 0; background: var(--signal); animation: veil-fill 0.42s cubic-bezier(0.3,0.7,0.3,1) forwards; }
+@keyframes veil-fill { to { width: 100%; } }
+.veil-sub { font-size: 0.75rem; color: var(--text-faint); }
+
+html.page-entering main { animation: page-enter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+	.page-veil { display: none; }
+	.veil-disc, .veil-track span { animation: none; }
+	html.page-entering main { animation: none; }
+}
