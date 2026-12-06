@@ -2,12 +2,13 @@
 import { getCollection } from 'astro:content';
 import OuterPage from '../../layouts/OuterPage.astro';
 import StarDial from '../../components/StarDial.astro';
+import { url } from '../../utils/paths';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const starPosts = posts.map((p) => ({
-	href: `/blog/${p.id}/`,
+	href: url(`/blog/${p.id}/`),
 	title: p.data.title,
 	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
 }));
@@ -16,7 +17,7 @@ const postsData = posts.map((p) => ({
 	title: p.data.title,
 	description: p.data.description,
 	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }),
-	url: `/blog/${p.id}/`,
+	url: url(`/blog/${p.id}/`),
 }));
 ---
 

@@ -3,6 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import { SITE_TITLE } from '../consts';
+import { BASE, url } from '../utils/paths';
 
 interface Props {
 	title: string;
@@ -14,7 +15,11 @@ interface Props {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = '/og-default.png' } = Astro.props;
-const ogImage = new URL(image, Astro.site);
+// 外部地址原样使用；站内路径补 base，已带前缀的不重复补
+const ogImage = new URL(
+	image.startsWith('http') ? image : image.startsWith(BASE) && BASE ? image : url(image),
+	Astro.site,
+);
 ---
 
 <!-- Global Metadata -->
@@ -39,14 +44,14 @@ const ogImage = new URL(image, Astro.site);
 <script>
 	import('../scripts/page-transition');
 </script>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" href="/favicon.ico" />
-<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+<link rel="icon" href={url('/favicon.ico')} />
+<link rel="sitemap" href={url('/sitemap-index.xml')} />
 <link
 	rel="alternate"
 	type="application/rss+xml"
 	title={SITE_TITLE}
-	href={new URL('rss.xml', Astro.site)}
+	href={new URL(url('/rss.xml'), Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
 

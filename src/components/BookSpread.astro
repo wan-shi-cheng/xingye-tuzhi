@@ -15,6 +15,7 @@ import '../styles/book-cover.css';
 import StarDial from './StarDial.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { AUTHOR } from '../consts';
+import { url } from '../utils/paths';
 
 interface Props {
 	posts: { href: string; title: string; date: string }[];
@@ -320,9 +321,9 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 
 	<!-- 书外页出口（低调文字链接，不构成导航条） -->
 	<nav class="bk-exits" aria-label="书外页面">
-		<a href="/about">关于</a><span aria-hidden="true">·</span>
-		<a href="/now">此刻</a><span aria-hidden="true">·</span>
-		<a href="/terminal">终端</a><span aria-hidden="true">·</span>
-		<a href="/blog">全部文章</a>
+		<a href={url('/about')}>关于</a><span aria-hidden="true">·</span>
+		<a href={url('/now')}>此刻</a><span aria-hidden="true">·</span>
+		<a href={url('/terminal')}>终端</a><span aria-hidden="true">·</span>
+		<a href={url('/blog')}>全部文章</a>
 	</nav>
 </div>

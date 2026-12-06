@@ -5,6 +5,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE } from '../consts';
+import { url } from '../utils/paths';
 
 interface Props {
 	title: string;
@@ -17,10 +18,10 @@ interface Props {
 const { title, description, current = '', posts = [], gallery = false, starmap = false } = Astro.props;
 const siteData = { posts };
 const nav = [
-	{ href: '/about', label: '关于' },
-	{ href: '/now', label: '此刻' },
-	{ href: '/terminal', label: '终端' },
-	{ href: '/blog', label: '文章' },
+	{ href: url('/about'), label: '关于' },
+	{ href: url('/now'), label: '此刻' },
+	{ href: url('/terminal'), label: '终端' },
+	{ href: url('/blog'), label: '文章' },
 ];
 ---
 
@@ -132,7 +133,7 @@ const nav = [
 		<div id="cursor-glow"></div>
 		<canvas id="particles" aria-hidden="true"></canvas>
 		<div class="outer-top">
-			<a class="back-book" href="/">← 回到书本</a>
+			<a class="back-book" href={url('/')}>← 回到书本</a>
 			<span class="sep">/</span>
 			<span class="brand">星野图志 · 书外</span>
 			<span class="spacer"></span>

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import OuterPage from '../layouts/OuterPage.astro';
 import { AUTHOR, SOCIAL_LINKS } from '../consts';
+import { url } from '../utils/paths';
 
 const posts = await getCollection('blog');
 const tags = ['AI Agent', 'LLM', 'RAG', 'MCP', 'TypeScript', 'Astro', 'Python', '开源'];
@@ -10,7 +11,7 @@ const postsData = posts.map((p) => ({
 	title: p.data.title,
 	description: p.data.description,
 	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }),
-	url: `/blog/${p.id}/`,
+	url: url(`/blog/${p.id}/`),
 }));
 ---
 

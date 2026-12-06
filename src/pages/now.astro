@@ -1,5 +1,6 @@
 ---
 import OuterPage from '../layouts/OuterPage.astro';
+import { url } from '../utils/paths';
 ---
 
 <OuterPage title="此刻" description="此刻正在做的事。" current="/now">
@@ -23,7 +24,7 @@ import OuterPage from '../layouts/OuterPage.astro';
 	<section class="outer-section reveal">
 		<p class="outer-lead">
 			这是一页会随时间更新的快照。想看看我都写了些什么，去
-			<a href="/blog">全部文章</a>，或者在<a href="/terminal">终端</a>里敲 <code>ls</code>。
+			<a href={url('/blog')}>全部文章</a>，或者在<a href={url('/terminal')}>终端</a>里敲 <code>ls</code>。
 		</p>
 	</section>
 </OuterPage>

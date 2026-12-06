@@ -1,20 +1,21 @@
 ---
 import { AUTHOR, SOCIAL_LINKS } from '../consts';
+import { url } from '../utils/paths';
 import ThemeToggle from './ThemeToggle.astro';
 const today = new Date();
 ---
 
 <footer>
 	<div class="foot-links">
-		<a class="foot-home" href="/" aria-label="回到书本首页">← 回到首页（书本）</a>
+		<a class="foot-home" href={url('/')} aria-label="回到书本首页">← 回到首页（书本）</a>
 		<span aria-hidden="true">·</span>
-		<a href="/about">关于</a>
+		<a href={url('/about')}>关于</a>
 		<span aria-hidden="true">·</span>
-		<a href="/now">此刻</a>
+		<a href={url('/now')}>此刻</a>
 		<span aria-hidden="true">·</span>
-		<a href="/terminal">终端</a>
+		<a href={url('/terminal')}>终端</a>
 		<span aria-hidden="true">·</span>
-		<a href="/blog">全部文章</a>
+		<a href={url('/blog')}>全部文章</a>
 		<a class="to-top" href="#" aria-label="回到顶部">↑ 回到顶部</a>
 	</div>
 	<div class="social-links">

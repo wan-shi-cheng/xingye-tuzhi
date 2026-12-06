@@ -3,12 +3,13 @@ import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import BookSpread from '../components/BookSpread.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { url } from '../utils/paths';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const allPosts = posts.map((p) => ({
-	href: `/blog/${p.id}/`,
+	href: url(`/blog/${p.id}/`),
 	title: p.data.title,
 	date: new Date(p.data.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
 }));
