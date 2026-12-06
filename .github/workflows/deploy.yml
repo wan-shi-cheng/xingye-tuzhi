@@ -24,15 +24,32 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.4
           cache: npm
+
+      - name: Report environment
+        run: |
+          node -v
+          npm -v
+          echo "--- lock name ---"
+          node -e "const l=require('./package-lock.json');console.log(l.name, l.packages[''].name)"
 
       # 用 install 而非 ci：lock 在 Windows 生成，Linux 上需要按平台补齐 optional 依赖
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
       - name: Build
-        run: npm run build
+        run: |
+          set -o pipefail
+          if npm run build > build.log 2>&1; then
+            tail -25 build.log
+          else
+            echo "----- BUILD LOG (tail) -----"
+            tail -80 build.log
+            MSG=$(grep -iE "error|cannot|failed|not supported|ENOENT|undefined" build.log | tail -8 | tr '\n' '~' | tr -d '\r')
+            echo "::error title=Build failed::${MSG:0:1200}"
+            exit 1
+          fi
 
       # 首次运行自动把 Pages 来源设为 GitHub Actions，无需手动去 Settings 配置
       - name: Setup Pages
