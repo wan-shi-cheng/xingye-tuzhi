@@ -55,11 +55,11 @@ jobs:
             exit 1
           fi
 
-      # 首次运行自动把 Pages 来源设为 GitHub Actions，无需手动去 Settings 配置
+      # Pages 站点需在仓库 Settings → Pages 里手动启用（Source 选 GitHub Actions）。
+      # 自动创建（enablement: true）需要仓库管理员权限，GITHUB_TOKEN 拿不到，
+      # 因此这里只读取配置，不做创建。
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
