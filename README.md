@@ -76,9 +76,21 @@ public/         favicon、分享卡、旧路由归档页
 
 ## 部署
 
-构建产物在 `dist/`，丢给任意静态托管即可。当前托管在 WorkBuddy Sites。
+托管在 GitHub Pages 项目站点：**https://wan-shi-cheng.github.io/xingye-tuzhi/**
 
-迁到 GitHub Pages 时注意两点：`astro.config.mjs` 的 `site` 改成 Pages 域名；如果站点在 `https://<user>.github.io/<repo>/` 子路径下，还要加 `base: '/<repo>'`，否则资源路径会 404。构建命令 `npm run build`，输出目录 `dist`。
+推送 `main` 即自动部署，由 `.github/workflows/deploy.yml` 完成构建与发布，不需要本地构建、也不需要手动发布：
+
+```bash
+git add -A && git commit -m "..." && git push
+```
+
+约 1–2 分钟后站点更新。构建日志在仓库的 Actions 页面。
+
+三个配置点，改动时注意：
+
+- `astro.config.mjs` 的 `site` 是 `https://wan-shi-cheng.github.io`，`base` 是 `/xingye-tuzhi`。站点挂在子路径下，内部链接必须经 `src/utils/paths.ts` 的 `url()` 加前缀，否则 404。
+- 若将来迁到自定义域名或 `<user>.github.io` 根仓库，把 `base` 删掉即可，其余代码无需改动。
+- CI 会先 `rm -f package-lock.json` 再 `npm install`。本地锁文件在 Windows 生成的，只记录 win32 版原生包（sharp / satteri），Linux runner 装不到；删锁重装让 npm 按平台重新解析。
 
 ## 注意
 
