@@ -64,17 +64,6 @@ function initGallery(root: HTMLElement): void {
 	}));
 
 	const f: Field = { root, field, nodes, selected: 0 };
-	root.classList.add('gallery-ready');
-
-	// 控制条：前一颗 / 后一颗 / 回到第一颗
-	root.querySelectorAll<HTMLButtonElement>('.wheel-controls button').forEach((btn) => {
-		btn.addEventListener('click', () => {
-			const dir = btn.dataset.dir;
-			if (dir === 'prev') step(f, -1);
-			else if (dir === 'next') step(f, 1);
-			else if (dir === 'reset') select(f, 0);
-		});
-	});
 
 	// 节点是真实链接：点未选中的先「选中」并阻止跳转；点已选中的放行
 	// （放行后由 page-transition 的全局委托接管「启封 · 展卷」转场；它检查 defaultPrevented）

@@ -458,15 +458,7 @@ html:not(.js) .theme-toggle { display: none; }
    节点是 SSR 的真实 <a> 链接，纯 CSS 即可见、可闪、可点
    ============================================================ */
 .gallery { position: relative; width: 100%; }
-.gallery .wheel-controls { display: none; justify-content: center; flex-wrap: wrap; gap: 0.55rem; margin-top: 1rem; }
-.gallery.gallery-ready .wheel-controls { display: flex; }
-.gallery .wheel-controls button {
-	font: inherit; font-size: 0.82rem; padding: 0.35em 0.9em; border-radius: 999px;
-	border: 1px solid var(--line); background: var(--panel); color: var(--text-dim);
-	cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s;
-}
-.gallery .wheel-controls button:hover { color: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
-.gallery .wheel-hint { align-self: center; font-size: 0.78rem; color: var(--text-faint); }
+/* 星野不设可见控件：切换靠点星 / 方向键 / 滚轮，提示写在 .star-field 的 aria-label 里 */
 
 .star-field {
 	position: relative;
