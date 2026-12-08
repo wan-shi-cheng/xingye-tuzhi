@@ -468,16 +468,33 @@ html:not(.js) .theme-toggle { display: none; }
 	z-index: 30;                 /* 星图前景层 */
 	touch-action: pan-y;
 }
-/* 远景星云：大块低透明，静态 CSS，不依赖脚本 */
+/* 远景星云：大块低透明。切星时整体缓转，--spin 由 gallery.ts 随选中索引写入。
+   裁切层负责收边界：旋转要把星云放大到 160%，不裁会盖到标题与页脚。
+   渐变半径按放大倍数同比缩小，视觉浓度与原来一致。 */
+.star-nebula-wrap {
+	position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+}
 .star-nebula {
-	position: absolute; inset: 0; z-index: 0; pointer-events: none;
+	position: absolute; inset: -30%;
+	/* 盒子放大到 160%，中心坐标按 (c + 0.3) / 1.6 换算，
+	   这样雾在容器里的大小与位置与放大前一致，旋转只是多了余量，不至于把边缘裁成直边 */
 	background:
-		radial-gradient(ellipse 34% 32% at 24% 30%, rgba(74,128,184,.34), transparent 72%),
-		radial-gradient(ellipse 30% 40% at 74% 66%, rgba(74,128,184,.16), transparent 70%),
-		radial-gradient(ellipse 46% 44% at 52% 52%, rgba(74,128,184,.20), transparent 76%);
+		radial-gradient(ellipse 21.3% 20% at 33.75% 37.5%, rgba(74,128,184,.34), transparent 72%),
+		radial-gradient(ellipse 18.8% 25% at 65% 60%, rgba(74,128,184,.16), transparent 70%),
+		radial-gradient(ellipse 28.8% 27.5% at 51.25% 51.25%, rgba(74,128,184,.20), transparent 76%);
 	filter: blur(6px);
+	transform: rotate(var(--spin, 0deg));
+	transition: transform 1.15s cubic-bezier(.22,.8,.2,1);
+	will-change: transform;
 }
 .star-field.stars-lit .star-nebula { opacity: 1; }
+
+/* 暗星层：与星云反向微转，近层反向、远层同向，转动才有纵深不呆板 */
+.star-dust-field {
+	position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
+	transform: rotate(calc(var(--spin, 0deg) * -0.34));
+	transition: transform 1.15s cubic-bezier(.22,.8,.2,1);
+}
 
 /* 装饰暗星：纯 CSS 闪烁，不接收指针 */
 .star-dust {
@@ -570,10 +587,11 @@ html:not(.js) .theme-toggle { display: none; }
 	.star-field { aspect-ratio: 4 / 5; min-height: 420px; }
 }
 @media (prefers-reduced-motion: reduce) {
-	/* 减少动效：不闪烁、不漂移，星点静态点亮 */
+	/* 减少动效：不闪烁、不漂移、星云不转，星点静态点亮 */
 	.star-dust { animation: none !important; opacity: .5; }
 	.star-glow { animation: none !important; opacity: 1; transform: scale(1); }
 	.star-node.is-selected .star-glow { opacity: 1; transform: scale(1.28); }
+	.star-nebula, .star-dust-field { transition: none; }
 }
 
 /* ============================================================

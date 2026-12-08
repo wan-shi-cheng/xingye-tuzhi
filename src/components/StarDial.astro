@@ -102,18 +102,22 @@ const dust = Array.from({ length: 34 }, (_, i) => {
 
 <div class="gallery star-gallery" data-gallery>
 	<div class="star-field" data-star-field role="group" aria-label={`${label}；方向键或滚轮切换星星，点星标选中，再点一次读取`}>
-		<!-- 远景星云底板：静态渐变，不依赖脚本 -->
-		<div class="star-nebula" aria-hidden="true"></div>
+		<!-- 远景星云底板：静态渐变，切星时随选中索引整体缓转（裁切容器防止旋转溢出） -->
+		<div class="star-nebula-wrap" aria-hidden="true">
+			<div class="star-nebula"></div>
+		</div>
 
-		<!-- 暗星层：纯装饰，不接收指针 -->
-		{dust.map((d, i) => (
-			<span
-				class="star-dust"
-				data-dust={i}
-				aria-hidden="true"
-				style={`--x:${d.x}%;--y:${d.y}%;--dsize:${d.size}px;--dur:${d.dur}s;--delay:${d.delay}s;--tw-min:${d.min}`}
-			></span>
-		))}
+		<!-- 暗星层：纯装饰，不接收指针；与星云反向微转，形成层次 -->
+		<div class="star-dust-field" aria-hidden="true">
+			{dust.map((d, i) => (
+				<span
+					class="star-dust"
+					data-dust={i}
+					aria-hidden="true"
+					style={`--x:${d.x}%;--y:${d.y}%;--dsize:${d.size}px;--dur:${d.dur}s;--delay:${d.delay}s;--tw-min:${d.min}`}
+				></span>
+			))}
+		</div>
 
 		<!-- 文章亮星：真实链接 -->
 		{stars.map((s) => (

@@ -1,7 +1,7 @@
 // 文章星野：交互增强层。
 // 星野 HTML 由 Astro 服务端渲染（每颗文章星本身就是真实 <a> 链接，位置 / 大小 /
-// 闪烁相位在构建期算死），本脚本只做「选中星切换 + 轻微视差 + 键盘 / 滚轮 / 控制条」。
-// 脚本不运行，星野依然完整可见、可点、会闪；无 JS 时控制条默认隐藏。
+// 闪烁相位在构建期算死），本脚本只做「选中星切换 + 星云转动 + 轻微视差 + 键盘 / 滚轮」。
+// 脚本不运行，星野依然完整可见、可点、会闪，只是不转动、不产生视差。
 
 type StarNode = {
 	el: HTMLAnchorElement;
@@ -14,6 +14,9 @@ type Field = {
 	field: HTMLElement;
 	nodes: StarNode[];
 	selected: number;
+	// 星云转动的单步角度：总幅度固定，按篇数分摊，篇数多时每步自动变小
+	spinStep: number;
+	reduce: boolean;
 };
 
 function select(f: Field, index: number): void {
@@ -26,6 +29,9 @@ function select(f: Field, index: number): void {
 		s.el.classList.toggle('is-selected', on);
 		s.el.setAttribute('aria-current', on ? 'true' : 'false');
 	});
+	// 星云与暗星层各自读取 --spin（CSS 里一正一反），切换星时整体缓转
+	// 减少动效偏好下不转：位置一变会让人找不着刚选中的那颗
+	if (!f.reduce) f.field.style.setProperty('--spin', `${(next * f.spinStep).toFixed(2)}deg`);
 }
 
 function step(f: Field, dir: number): void {
@@ -63,7 +69,15 @@ function initGallery(root: HTMLElement): void {
 		visual: parseFloat(el.dataset.visual || '1'),
 	}));
 
-	const f: Field = { root, field, nodes, selected: 0 };
+	const f: Field = {
+		root,
+		field,
+		nodes,
+		selected: 0,
+		// 转完一轮总幅度 24°：足够看出「星野在转向」，又不至于把星云甩出画面
+		spinStep: nodes.length > 1 ? 24 / (nodes.length - 1) : 0,
+		reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+	};
 
 	// 节点是真实链接：点未选中的先「选中」并阻止跳转；点已选中的放行
 	// （放行后由 page-transition 的全局委托接管「启封 · 展卷」转场；它检查 defaultPrevented）
