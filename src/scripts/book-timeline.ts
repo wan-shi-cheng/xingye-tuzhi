@@ -15,6 +15,13 @@
 //   · 收尾先加 boot-done 再清内联样式，避免 CSS `.boot` 初始态抢跑造成一帧闪烁。
 // 无 JS：本模块不加载，.bk-intro 由 CSS 保持 display:none，直接落目录双页静态帧。
 
+import { getBookScene, type BookSceneAPI } from './book-scene';
+
+// 3D 场景异步就绪：就绪前的帧直接跳过，就绪后由下一次 setCover 补齐当前角度。
+// three 是懒加载的大块，开场不应为它阻塞；晚到一两百毫秒不影响观感。
+let sceneApi: BookSceneAPI | null = null;
+void getBookScene().then((s) => { sceneApi = s; });
+
 type Easing = (t: number) => number;
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -163,6 +170,7 @@ export function createBookTimeline(hooks: FlipHooks): BookTimeline {
 		// 1) 落定（0.9s）；三层接触阴影由散到实，卖出重量
 		s.add(0, 900, (raw) => {
 			const p = easeOutCubic(raw);
+			sceneApi?.setCover(0, true);
 			if (rig) {
 				rig.style.opacity = String(p);
 				rig.style.transform = `translateY(${lerp(-52, 0, p).toFixed(2)}px) scale(${lerp(1.035, 1, p).toFixed(4)})`;
@@ -197,8 +205,10 @@ export function createBookTimeline(hooks: FlipHooks): BookTimeline {
 		//    翻动中受光略暗、摊平后回升，封面绝不淡出或销毁。
 		s.add(1250, 1200, (raw) => {
 			const p = easeInOutCubic(raw);
+			const deg = lerp(0, -176, p);
+			sceneApi?.setCover(deg, true);
 			if (!cover) return;
-			cover.style.transform = `rotateY(${lerp(0, -176, p).toFixed(2)}deg)`;
+			cover.style.transform = `rotateY(${deg.toFixed(2)}deg)`;
 			const dip = Math.sin(Math.PI * p);
 			cover.style.filter = `brightness(${(1 - 0.2 * dip).toFixed(3)})`;
 		});
@@ -225,6 +235,7 @@ export function createBookTimeline(hooks: FlipHooks): BookTimeline {
 			// 清掉逐帧内联样式后，由 boot-done / is-landed / is-unsealed 提供终态：
 			// 书已落定、封面已摊平、暗场已退，封面书壳作为封皮底衬留在纸页之下。
 			stage?.classList.add('is-landed', 'is-unsealed');
+			sceneApi?.setCover(-176, true);
 			if (veil) veil.style.removeProperty('opacity');
 			if (spread) {
 				spread.style.removeProperty('opacity');

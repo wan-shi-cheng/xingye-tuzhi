@@ -618,10 +618,9 @@ body.book-page { overflow: hidden; }
 	perspective-origin: 50% 46%;
 }
 
-/* 深空：翻开这一页之后的「下一页」。铺满视口，盖住观星台场景，
-   但仍压在书页之下 —— 翻开后看到的是星空，不是压暗的目录残影。 */
+/* 深空兜底：无 WebGL 时提供深色底，有 WebGL 时被 .bk-book3d 覆盖 */
 .bk-deepspace {
-	position: absolute; inset: 0; z-index: 6;
+	position: absolute; inset: 0; z-index: 4;
 	opacity: 0; visibility: hidden; pointer-events: none;
 	background:
 		radial-gradient(ellipse 72% 64% at 50% 46%, #1c3f5b 0%, #112838 44%, #081521 100%);
@@ -630,16 +629,24 @@ body.book-page { overflow: hidden; }
 body[data-book-view='stars'] .bk-deepspace,
 html:not(.js) #stars-view:target ~ .bk-book .bk-deepspace { opacity: 1; visibility: visible; }
 
-/* three.js 星野：全屏星尘与星云。压在星雾之上、星图内容之下，
-   纯视觉层不接指针 —— 文章星仍是 DOM 链接，可点可键盘。 */
-.bk-stars3d {
-	position: absolute; inset: 0; z-index: 22;
+/* three.js 书本场景：星空 / 拱窗 / 流云 / 天光 / 书案 / 封面 / 星尘。
+   独立背景层（z 0），位于整个书本容器（z 1）之下 —— 书页不透明处自然遮住它。
+   放进 .bk-book 内部会被 perspective 的 3D 排序干扰，画布反而盖到书页上。 */
+.bk-book3d {
+	position: fixed; inset: 0; z-index: 0;
 	width: 100%; height: 100%;
-	opacity: 0; visibility: hidden; pointer-events: none;
-	transition: opacity 1.15s ease .2s, visibility 1.15s;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity .9s ease;
 }
-body[data-book-view='stars'] .bk-stars3d,
-html:not(.js) #stars-view:target ~ .bk-book .bk-stars3d { opacity: 1; visibility: visible; }
+body.book-3d .bk-book3d { opacity: 1; }
+/* 3D 就绪后：CSS 拼的观景台与封面退场，深空兜底层也交给 canvas */
+body.book-3d .bkcv-stage { opacity: 0 !important; visibility: hidden; }
+body.book-3d .bk-deepspace { display: none; }
+/* 3D 深空自带景深，CSS 那层椭圆光晕叠上去只会露出一圈硬边 */
+body.book-3d .bk-starmap-glow { display: none; }
+/* 3D 深空自带景深，CSS 那层椭圆光晕叠上去只会露出一圈硬边 */
+body.book-3d .bk-starmap-glow { display: none; }
 
 /* 星雾画布：全屏，书缝 → 星野，仅在星盘态激活 */
 .bk-mist {

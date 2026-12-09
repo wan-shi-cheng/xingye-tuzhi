@@ -29,8 +29,7 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 <i id="stars-view" class="bk-anchor" aria-hidden="true"></i>
 
 <div id="book" class="bk-book">
-	<!-- 深空：翻开这一页之后的「下一页」。铺满视口，盖住观星台场景，
-	     但仍在书页之下 —— 翻开后目录淡出，看到的是星空而不是压暗的目录残影。 -->
+	<!-- 深空兜底：无 WebGL 时提供深色底，有 WebGL 时被下面的 canvas 覆盖 -->
 	<div class="bk-deepspace" aria-hidden="true"></div>
 
 	<!-- 星雾画布：书缝 → 星野，仅在星盘态激活 -->
@@ -304,12 +303,7 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 		</div>
 	</div>
 
-	<!-- three.js 星野：全屏深空里的星尘与星云，会呼吸。
-	     位于星雾之上、星图内容之下（z 22），纯视觉层不接指针；
-	     文章星仍是 DOM 链接（z 30），可点、可键盘、读屏可读 —— 3D 只负责「散成一片」。 -->
-	<canvas id="stars3d" class="bk-stars3d" data-stars3d aria-hidden="true"></canvas>
-
-	<!-- 星图态：书保持摊开为背景，星野立体浮于其上 -->
+	<!-- 星图态：书退远，星野从刚才那个空间的深处浮起 -->
 	<div class="bk-starmap" id="bk-starmap">
 		<div class="bk-starmap-glow" aria-hidden="true"></div>
 		<div class="bk-starmap-head">
@@ -335,4 +329,9 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 		<a href={url('/terminal')}>终端</a><span aria-hidden="true">·</span>
 		<a href={url('/blog')}>全部文章</a>
 	</nav>
+
+<!-- three.js 场景：星空 / 拱窗 / 流云 / 斜射天光 / 书案 / 封面页片 / 星尘。
+     独立成层放在书之下（z 0）：书页不透明处自然遮住它，书外与翻开后露出的就是这一层。
+     文字一律不进 3D —— 序言与目录仍是 DOM，可选中、可键盘、可读屏。 -->
+<canvas id="book3d" class="bk-book3d" data-book3d aria-hidden="true"></canvas>
 </div>
