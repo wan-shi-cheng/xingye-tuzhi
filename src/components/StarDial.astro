@@ -45,13 +45,15 @@ const stars: Star[] = shown.map((p, i) => {
 	const r1 = rand(h), r2 = rand(h ^ 0x9e3779b9), r3 = rand(h ^ 0x85ebca6b), r4 = rand(h ^ 0xc2b2ae35);
 	const t = (i + 0.5) / Math.max(1, n);
 	const ang = i * golden + (r1 - 0.5) * 0.9;
-	const rad = 0.16 + 0.30 * Math.sqrt(t) + (r2 - 0.5) * 0.10;
+	const rad = 0.18 + 0.32 * Math.sqrt(t) + (r2 - 0.5) * 0.10;
 	const depth = 0.22 + r3 * 0.78; // 0..1：驱动大小 / 周期 / 层次 / 视差
 	const dur = 2.4 + (1 - depth) * 3.2; // 2.4–5.6s，近亮星闪得快
 	return {
 		href: p.href, title: p.title, date: p.date, i,
-		x: clamp(0.5 + Math.cos(ang) * rad * 1.18, 0.10, 0.90),
-		y: clamp(0.46 + Math.sin(ang) * rad * 0.94, 0.12, 0.80),
+		x: clamp(0.5 + Math.cos(ang) * rad * 1.16, 0.10, 0.90),
+		// 纵向系数比横向大：星野容器是宽扁的，若与横向同比例，
+		// 几颗星会被压成一条水平线，看着像仪表盘而不是天野。
+		y: clamp(0.48 + Math.sin(ang) * rad * 1.38, 0.14, 0.84),
 		depth,
 		size: 5 + depth * 8,           // 核心光点 5–13px
 		dur: +dur.toFixed(2),

@@ -29,6 +29,10 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 <i id="stars-view" class="bk-anchor" aria-hidden="true"></i>
 
 <div id="book" class="bk-book">
+	<!-- 深空：翻开这一页之后的「下一页」。铺满视口，盖住观星台场景，
+	     但仍在书页之下 —— 翻开后目录淡出，看到的是星空而不是压暗的目录残影。 -->
+	<div class="bk-deepspace" aria-hidden="true"></div>
+
 	<!-- 星雾画布：书缝 → 星野，仅在星盘态激活 -->
 	<canvas id="star-mist" class="bk-mist" aria-hidden="true"></canvas>
 
@@ -299,6 +303,11 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 			<div class="bk-turn-leaf-back"></div>
 		</div>
 	</div>
+
+	<!-- three.js 星野：全屏深空里的星尘与星云，会呼吸。
+	     位于星雾之上、星图内容之下（z 22），纯视觉层不接指针；
+	     文章星仍是 DOM 链接（z 30），可点、可键盘、读屏可读 —— 3D 只负责「散成一片」。 -->
+	<canvas id="stars3d" class="bk-stars3d" data-stars3d aria-hidden="true"></canvas>
 
 	<!-- 星图态：书保持摊开为背景，星野立体浮于其上 -->
 	<div class="bk-starmap" id="bk-starmap">

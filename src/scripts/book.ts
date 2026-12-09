@@ -7,6 +7,7 @@
 // 不再由这里零散 setTimeout 驱动。状态机本身（两态 / 历史 / Esc / 焦点）保持不变。
 import { initStarMist } from './star-mist';
 import { createBookTimeline, type BookTimeline } from './book-timeline';
+import { getStarfield, stopStarfield } from './starfield-3d';
 
 // window.__starMist 的类型由 star-mist.ts 导出的 MistAPI 经 `declare global` 统一提供，
 // 此处不再重复声明 —— 同名属性若给出两种不同类型会触发 TS2717（esbuild 不做类型检查才没暴露）。
@@ -55,9 +56,12 @@ function applyView(next: View, mode: Mode): void {
 			// 刷新 / 直达 / 浏览器前进：直接静态落定，不重放 2s 翻页
 			window.__starMist?.showStatic();
 		}
+		// three 懒加载，首次进入才拉取；之后 start/stop 复用同一个场景
+		getStarfield().then((s) => s?.start());
 		// 焦点移到第一颗星
 		window.setTimeout(() => { try { firstStar()?.focus({ preventScroll: true }); } catch { /* noop */ } }, 60);
 	} else {
+		stopStarfield();
 		if (mode === 'return' || mode === 'pop') {
 			startReturnAnimation(); // 内含星雾 recall 的触发时机
 		} else {

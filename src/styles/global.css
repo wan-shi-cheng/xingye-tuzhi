@@ -618,6 +618,29 @@ body.book-page { overflow: hidden; }
 	perspective-origin: 50% 46%;
 }
 
+/* 深空：翻开这一页之后的「下一页」。铺满视口，盖住观星台场景，
+   但仍压在书页之下 —— 翻开后看到的是星空，不是压暗的目录残影。 */
+.bk-deepspace {
+	position: absolute; inset: 0; z-index: 6;
+	opacity: 0; visibility: hidden; pointer-events: none;
+	background:
+		radial-gradient(ellipse 72% 64% at 50% 46%, #1c3f5b 0%, #112838 44%, #081521 100%);
+	transition: opacity 1s ease, visibility 1s;
+}
+body[data-book-view='stars'] .bk-deepspace,
+html:not(.js) #stars-view:target ~ .bk-book .bk-deepspace { opacity: 1; visibility: visible; }
+
+/* three.js 星野：全屏星尘与星云。压在星雾之上、星图内容之下，
+   纯视觉层不接指针 —— 文章星仍是 DOM 链接，可点可键盘。 */
+.bk-stars3d {
+	position: absolute; inset: 0; z-index: 22;
+	width: 100%; height: 100%;
+	opacity: 0; visibility: hidden; pointer-events: none;
+	transition: opacity 1.15s ease .2s, visibility 1.15s;
+}
+body[data-book-view='stars'] .bk-stars3d,
+html:not(.js) #stars-view:target ~ .bk-book .bk-stars3d { opacity: 1; visibility: visible; }
+
 /* 星雾画布：全屏，书缝 → 星野，仅在星盘态激活 */
 .bk-mist {
 	position: fixed; inset: 0; z-index: 20;
@@ -748,16 +771,49 @@ body.book-page { overflow: hidden; }
 .bk-starmap-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
 .bk-starmap-head .bk-kicker { color: var(--text-dim); }
 .bk-starmap-sub { font-size: 0.82rem; color: var(--text-faint); }
-.bk-starmap-body { flex: 1; min-height: 0; display: grid; place-items: center; }
-.bk-starmap-body .star-field { aspect-ratio: auto; width: 100%; height: 100%; min-height: 0;
-	filter: drop-shadow(0 18px 30px rgba(6,18,32,.5)); }
+/* 星野容器必须给星图一个确定的高度基准。
+   注意中间还隔着一层 .gallery：星点的 top:xx% 是相对 .star-field 算的，
+   而 .star-field 的包含块是 .gallery。若只撑开 body 不撑开 gallery，
+   gallery 高度由内容（全是绝对定位的星点）反推成 0，
+   .star-field 的 inset:0 就跟着变 0，所有百分比 top 归零、五颗星叠成一条水平线。 */
+.bk-starmap-body { flex: 1; min-height: 0; position: relative; display: block; }
+.bk-starmap-body .gallery { position: absolute; inset: 0; width: auto; height: auto; }
+.bk-starmap-body .star-field {
+	position: absolute; inset: 0;
+	width: auto; height: auto; min-height: 0; aspect-ratio: auto;
+	filter: drop-shadow(0 18px 30px rgba(6,18,32,.5));
+}
 
-/* 星盘态：书压暗 + 景深虚化 + 略缩退后景 */
+/* 深空之上的一切：星图标题、信息卡、返回按钮统一走浅色系。
+   不跟随站内明暗主题 —— 翻开后底下永远是深空，浅底深字在这里会糊成一片。 */
+body[data-book-view='stars'] .bk-starmap-head .bk-kicker { color: rgba(206,230,255,.66); }
+body[data-book-view='stars'] .bk-starmap-sub { color: rgba(176,206,238,.55); }
+body[data-book-view='stars'] .star-card {
+	background: rgba(12,32,48,.86);
+	border-color: rgba(140,190,235,.28);
+	box-shadow: 0 18px 40px -24px rgba(0,0,0,.9);
+	backdrop-filter: blur(10px);
+}
+body[data-book-view='stars'] .star-card-title { color: #eaf4ff; }
+body[data-book-view='stars'] .star-card-date { color: rgba(176,206,238,.62); }
+body[data-book-view='stars'] .star-card-open { color: #a8d98a; }
+body[data-book-view='stars'] .star-node.is-selected .star-card { border-color: rgba(168,217,138,.5); }
+body[data-book-view='stars'] .bk-return {
+	color: #eaf4ff;
+	background: rgba(12,32,48,.74);
+	border-color: rgba(150,200,245,.42);
+}
+
+/* 星盘态：目录退场。翻开一页就该是另一页 —— 不透明度归零而不是只压暗，
+   否则隔着星野仍能看见目录的字，像把星图贴在了目录上。
+   退场交给 .bk-deepspace 接管背景，书影只在过渡的前 0.6s 里留一点残温。 */
 body[data-book-view='stars'] .bk-spread,
 html:not(.js) #stars-view:target ~ .bk-book .bk-spread {
-	filter: brightness(.42) blur(2.6px) saturate(.82);
-	transform: rotateX(3deg) scale(.965);
-	opacity: .85;
+	filter: brightness(.34) blur(7px) saturate(.6);
+	transform: rotateX(3deg) scale(.92);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .55s ease, filter .7s ease, transform .9s cubic-bezier(.2,.8,.2,1);
 }
 body[data-book-view='stars'] .bk-starmap,
 html:not(.js) #stars-view:target ~ .bk-book .bk-starmap {
