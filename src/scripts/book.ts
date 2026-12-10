@@ -100,11 +100,20 @@ function finishIntro(): void {
 	opened = true;
 	document.documentElement.classList.add('boot-done');
 }
+// 开场可能被推迟到 3D 场景就绪之后（最多 900ms），这段时间里的跳过要自己落定终态，
+// 否则点击没反应、晚到的 playIntro 还会把封面再翻一遍。
+let introStarted = false;
 function playIntro(): void {
+	if (introStarted) return;
+	introStarted = true;
 	timeline?.playIntro(finishIntro);
 }
 function skipIntro(): void {
-	timeline?.skipIntro();
+	if (introStarted) { timeline?.skipIntro(); return; }
+	introStarted = true;
+	document.getElementById('bkcv-stage')?.classList.add('is-landed', 'is-unsealed');
+	getBookScene().then((sc) => sc?.setCover(-176, true));
+	finishIntro();
 }
 
 // 封面待机可交互（Should）：只保留「高光跟手」，书体本身静止。
@@ -164,7 +173,11 @@ function init(): void {
 		getBookScene().then((sc) => sc?.setView('stars', true));
 	} else {
 		window.__starMist?.deactivate();
-		playIntro();
+		// 开场由 3D 封面承担：先等场景就绪再起时间轴（最多等 900ms）。
+		// 否则封面翻到一半才换成 3D，交接处会跳一下；等不到就按 CSS 兜底继续。
+		const ready = getBookScene();
+		const cap = new Promise<void>((r) => window.setTimeout(r, 900));
+		Promise.race([ready, cap]).then(() => playIntro());
 	}
 
 	// 控件：翻页 / 返回

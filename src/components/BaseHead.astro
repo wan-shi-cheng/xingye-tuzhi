@@ -40,6 +40,19 @@ const ogImage = new URL(
 			sessionStorage.removeItem('wb-page-transition');
 		}
 	} catch (e) {}
+	// 3D 能力探测：首帧就要决定「背景交给 WebGL 还是留在 CSS」。
+	// 只在渲染前探一次，不建场景 —— 这样旧的 CSS 观景台从第一帧起就不出现，
+	// 换成与 3D 场景同源的静态天空，等 canvas 就绪后接管。
+	try {
+		var _cv = document.createElement('canvas');
+		var _gl = _cv.getContext('webgl2') || _cv.getContext('webgl');
+		if (_gl) {
+			document.documentElement.classList.add('bk3d');
+			if (location.hash === '#stars-view') document.documentElement.classList.add('bk-stars');
+			var _lose = _gl.getExtension('WEBGL_lose_context');
+			if (_lose) _lose.loseContext();
+		}
+	} catch (e) {}
 </script>
 <script>
 	import('../scripts/page-transition');

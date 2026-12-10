@@ -48,6 +48,36 @@
 html.boot:not(.boot-done) .bkcv-veil { opacity: 1; }
 
 /* ============================================================
+   首帧背景 —— 与 three.js 晨光天空同源的静态近似
+   3D 场景要等 three 分包下载并建完纹理才能出第一帧。在此之前若沿用旧的
+   CSS 观景台，背景就会「先是旧的那套，几百毫秒后突然被换掉」。这里从第一帧
+   起就画新背景：canvas 就绪后本层淡出、场景接管，两套天空同色，交接看不出切换。
+   没有 WebGL 时 html 不带 .bk3d，本节全部不生效，旧观景台仍是无 JS 的兜底。
+   ============================================================ */
+html.bk3d .bkcv-stage::before {
+	content: '';
+	position: absolute; inset: 0; z-index: 0; pointer-events: none;
+	background:
+		radial-gradient(ellipse 46% 38% at 30% 6%, rgba(255, 248, 236, .42), rgba(255, 248, 236, 0) 66%),
+		linear-gradient(180deg, rgba(90, 112, 134, 0) 74%, rgba(90, 112, 134, .18) 90%, rgba(74, 96, 118, .30) 100%),
+		linear-gradient(180deg, #d9e9fb 0%, #e6f2fd 38%, #f2f9ff 78%, #ffffff 100%);
+	transition: opacity .42s ease;
+}
+/* 旧的 CSS 观景台与地面光：有 3D 时从第一帧起就不参与渲染 */
+html.bk3d .bkcv-scenery,
+html.bk3d .bkcv-ambient,
+html.bk3d .bkcv-floor { opacity: 0; }
+/* 3D 接管：整个书壳（场景 / 书影 / 封面 / 书口 / 圆脊）一起淡出，让位给 canvas。
+   只留 .bkcv-veil —— 它是舞台的兄弟节点，开场里仍负责把 3D 背景压暗。 */
+body.book-3d .bkcv-stage { opacity: 0; transition: opacity .42s ease; }
+/* 直达星野：首帧不给合拢的封面，深空底由 .bk-deepspace 先顶上 */
+html.bk3d.bk-stars .bkcv-stage { opacity: 0; }
+html.bk3d.bk-stars .bk-deepspace { opacity: 1; visibility: visible; }
+/* 深空之下不该先闪一页目录：首帧就把摊开的双页收起 */
+html.bk3d.bk-stars .bk-spread { opacity: 0; }
+/* 深空之下不该先闪一页目录：首帧就把摊开的双页收起 */
+
+/* ============================================================
    晨光观星台 · 场景层（评审选定「甲方案」）
    叙事三要素：场所（书案）/ 光源（拱窗斜射）/ 时间（流云缓移）。
    3D 由 perspective + translateZ 分层产生，动画只走 transform / opacity，

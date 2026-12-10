@@ -40,8 +40,14 @@ async function create(): Promise<BookSceneAPI | null> {
 	const canvas = document.querySelector<HTMLCanvasElement>('[data-book3d]');
 	if (!canvas) return null;
 
+	// 失败兜底：撤掉首帧的 .bk3d，旧的 CSS 观景台重新参与渲染
+	const bail = (): null => {
+		document.documentElement.classList.remove('bk3d', 'bk-stars');
+		return null;
+	};
+
 	const THREE = await import('three').catch(() => null);
-	if (!THREE) return null;
+	if (!THREE) return bail();
 
 	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,7 +55,7 @@ async function create(): Promise<BookSceneAPI | null> {
 	try {
 		renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
 	} catch {
-		return null; // 无 WebGL：CSS 场景兜底（.bkcv-scenery 仍在，只是被 canvas 覆盖）
+		return bail(); // 无 WebGL：CSS 场景兜底
 	}
 	// 软件渲染（无头 / 无独显）下大平面很吃填充率，上限压到 1.3
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.3));
@@ -337,6 +343,15 @@ async function create(): Promise<BookSceneAPI | null> {
 		clouds: [cloudTexture(1), cloudTexture(2), cloudTexture(3)],
 	};
 
+	// canvas 纹理默认被当成线性数据，渲染器再转 sRGB 输出 —— 整场会亮一档，
+	// 晨光天空被推到近白、深空变成中蓝。贴图本来就是在 sRGB 下画的，标回去。
+	for (const t of [
+		tex.sky, tex.skyWarm, tex.arch, tex.desk, tex.beam, tex.cover, tex.endleaf,
+		...tex.clouds,
+	]) {
+		t.colorSpace = THREE.SRGBColorSpace;
+	}
+
 	// ---------- 几何 ----------
 	const WORLD = new THREE.Group();
 	scene.add(WORLD);
@@ -357,13 +372,13 @@ async function create(): Promise<BookSceneAPI | null> {
 	};
 
 	// 背景由远及近：星空 → 拱窗 → 云 → 天光 → 书案
-	const skyWarm = plane(tex.skyWarm, 64, 42, { z: -15.9 });
+	const skyWarm = plane(tex.skyWarm, 40, 26, { z: -15.9 });
 	const skyDeep = plane(tex.sky, 64, 42, { z: -16 });
-	const arch = plane(tex.arch, 17.5, 12.5, { z: -11, y: 0.6 });
-	const cloudA = plane(tex.clouds[0], 15, 5.2, { z: -9.2, x: -1.4, y: 2.5, opacity: 0.9 });
-	const cloudB = plane(tex.clouds[1], 13, 4.6, { z: -8.4, x: 2.2, y: 1.4, opacity: 0.7 });
-	const cloudC = plane(tex.clouds[2], 16, 5.6, { z: -7.6, x: 0.6, y: 3.2, opacity: 0.55 });
-	const beam = plane(tex.beam, 16, 20, { z: -6.5, x: -1.2, y: 1.4, opacity: 0.75 });
+	const arch = plane(tex.arch, 27, 18, { z: -11, y: 0.6 });
+	const cloudA = plane(tex.clouds[0], 15, 5.2, { z: -9.2, x: -6.2, y: 4.0, opacity: 0.9 });
+	const cloudB = plane(tex.clouds[1], 13, 4.6, { z: -8.4, x: 6.0, y: 2.2, opacity: 0.7 });
+	const cloudC = plane(tex.clouds[2], 16, 5.6, { z: -7.6, x: -4.6, y: -4.2, opacity: 0.55 });
+	const beam = plane(tex.beam, 14, 18, { z: -12.2, x: -1.6, y: 1.6, opacity: 0.55 });
 	const desk = plane(tex.desk, 30, 8, { z: 1.2, y: -5.0, opacity: 0.95 });
 
 	// 封面页片：pivot 落在书脊（x=0），合拢时占右半页，翻开绕书脊向左转 176°
@@ -453,9 +468,6 @@ async function create(): Promise<BookSceneAPI | null> {
 	addNebula(3.8, -1.6, -7.0, 19, 0.38, -0.0007, 2.2);
 	addNebula(0.4, 0.6, -9.5, 25, 0.26, 0.0005, 4.0);
 
-	// 星云：三团柔光贴图，给星野厚度与远近。合并进本场景时曾漏掉这一层，
-	// 只剩星点时画面像屏幕脏了 —— 星野需要「雾」把点连成面。
-	
 
 	// ---------- 状态 ----------
 	let coverTarget = 0;
@@ -468,6 +480,12 @@ async function create(): Promise<BookSceneAPI | null> {
 
 	const clock = new THREE.Clock();
 
+	// 相机距离按视口算，让 3D 书始终比 DOM 书页小 2%：
+	// 封面翻到右半页时必须落在纸页之内，否则 3D 布面会从页边露出来（窄屏最明显）。
+	// DOM 书页的尺寸规则见 global.css 的 .bk-spread：宽 min(1120px, 90vw)、高 min(73vh, 660px)。
+	let fitZ = CAM_DESK.z;
+	const V_TAN = Math.tan((CAM_DESK.fov * Math.PI) / 180 / 2);
+
 	function resize(): void {
 		const w = canvas.clientWidth || window.innerWidth;
 		const h = canvas.clientHeight || window.innerHeight;
@@ -475,11 +493,17 @@ async function create(): Promise<BookSceneAPI | null> {
 		renderer.setSize(w, h, false);
 		camera.aspect = w / h;
 		camera.updateProjectionMatrix();
+
+		const pageW = Math.min(1120, w * 0.9) * 0.98;
+		const pageH = Math.min(h * 0.73, 660) * 0.98;
+		const dW = BOOK_W / (pageW / w) / (2 * V_TAN * camera.aspect);
+		const dH = BOOK_H / (pageH / h) / (2 * V_TAN);
+		fitZ = Math.max(12, dW, dH);
 	}
 
 	function applyCamera(): void {
 		const m = camMix;
-		camera.position.z = CAM_DESK.z + (CAM_STARS.z - CAM_DESK.z) * m;
+		camera.position.z = fitZ + (CAM_STARS.z - fitZ) * m;
 		camera.position.y = CAM_DESK.y + (CAM_STARS.y - CAM_DESK.y) * m;
 		camera.fov = CAM_DESK.fov + (CAM_STARS.fov - CAM_DESK.fov) * m;
 		camera.updateProjectionMatrix();
@@ -510,7 +534,6 @@ async function create(): Promise<BookSceneAPI | null> {
 		cloudA.material.opacity = 0.9 * bgFade;
 		cloudB.material.opacity = 0.7 * bgFade;
 		cloudC.material.opacity = 0.55 * bgFade;
-		beam.material.opacity = 0.75 * bgFade;
 		desk.material.opacity = 0.95 * bgFade;
 		// 同一个天空的两个时刻：晨光 → 深空，随相机推近交叉
 		(skyWarm.material as import('three').MeshBasicMaterial).opacity = 1 - camMix;
@@ -533,18 +556,13 @@ async function create(): Promise<BookSceneAPI | null> {
 				(n.material as import('three').SpriteMaterial).opacity =
 					n.userData.base * starAlpha * (0.8 + Math.sin(t * 0.19 + n.userData.phase) * 0.2);
 			}
-			for (const n of nebulas) {
-				n.rotation.z = n.userData.spin * t;
-				(n.material as import('three').SpriteMaterial).opacity =
-					n.userData.base * starAlpha * (0.8 + Math.sin(t * 0.19 + n.userData.phase) * 0.2);
-			}
 		}
 
 		// 云与天光轻微漂移，避免整幅背景像一张贴图
-		cloudA.position.x = -1.4 + Math.sin(t * 0.031) * 0.5;
-		cloudB.position.x = 2.2 + Math.sin(t * 0.023 + 2) * 0.42;
-		cloudC.position.x = 0.6 + Math.sin(t * 0.017 + 4) * 0.6;
-		beam.material.opacity = 0.75 * bgFade * (0.9 + Math.sin(t * 0.21) * 0.1);
+		cloudA.position.x = -6.2 + Math.sin(t * 0.031) * 0.5;
+		cloudB.position.x = 6.0 + Math.sin(t * 0.023 + 2) * 0.42;
+		cloudC.position.x = -4.6 + Math.sin(t * 0.017 + 4) * 0.6;
+		beam.material.opacity = 0.55 * bgFade * (0.9 + Math.sin(t * 0.21) * 0.1);
 
 		renderer.render(scene, camera);
 	}

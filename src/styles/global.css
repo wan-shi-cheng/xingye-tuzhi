@@ -637,14 +637,12 @@ html:not(.js) #stars-view:target ~ .bk-book .bk-deepspace { opacity: 1; visibili
 	width: 100%; height: 100%;
 	pointer-events: none;
 	opacity: 0;
-	transition: opacity .9s ease;
+	/* 与静态天空、CSS 封面的淡出同长，交接是一段交叉，不是一次切换 */
+	transition: opacity .42s ease;
 }
 body.book-3d .bk-book3d { opacity: 1; }
-/* 3D 就绪后：CSS 拼的观景台与封面退场，深空兜底层也交给 canvas */
-body.book-3d .bkcv-stage { opacity: 0 !important; visibility: hidden; }
+/* 3D 就绪后：CSS 拼的观景台与封面退场（见 book-cover.css），深空兜底层也交给 canvas */
 body.book-3d .bk-deepspace { display: none; }
-/* 3D 深空自带景深，CSS 那层椭圆光晕叠上去只会露出一圈硬边 */
-body.book-3d .bk-starmap-glow { display: none; }
 /* 3D 深空自带景深，CSS 那层椭圆光晕叠上去只会露出一圈硬边 */
 body.book-3d .bk-starmap-glow { display: none; }
 
