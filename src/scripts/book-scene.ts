@@ -32,6 +32,9 @@ let api: BookSceneAPI | null = null;
 let booting: Promise<BookSceneAPI | null> | null = null;
 
 export function getBookScene(): Promise<BookSceneAPI | null> {
+	// 手机端不加载 three（725KB + WebGL）：窄屏版式是两张卡 + 静态晨光天空，
+	// 星野页改用 .bk-deepspace 的 CSS 深空。首次调用时就按视口定，旋转不重载。
+	if (window.matchMedia('(max-width: 820px)').matches) return Promise.resolve(null);
 	if (!booting) booting = create();
 	return booting;
 }

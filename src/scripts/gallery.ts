@@ -83,6 +83,7 @@ function initGallery(root: HTMLElement): void {
 	// （放行后由 page-transition 的全局委托接管「启封 · 展卷」转场；它检查 defaultPrevented）
 	nodes.forEach((s, i) => {
 		s.el.addEventListener('click', (e) => {
+			if (swiped) { e.preventDefault(); return; } // 刚滑过一颗，不把手指落点当成点击
 			if (i === f.selected) return; // 已选中 → 让链接自然跳转
 			e.preventDefault();
 			select(f, i);
@@ -106,6 +107,26 @@ function initGallery(root: HTMLElement): void {
 			wheelAcc = 0;
 		}
 	}, { passive: false });
+
+	// 触屏：左右滑切换一颗。手机没有滚轮与方向键，这是唯一的「浏览下一颗」手势。
+	// 滑动后紧跟的那次 click 要吞掉，否则会顺手把滑过的那颗选中。
+	let tStartX = 0, tStartY = 0, tStartAt = 0, swiped = false;
+	f.field.addEventListener('pointerdown', (e) => {
+		if (e.pointerType === 'mouse') return;
+		tStartX = e.clientX; tStartY = e.clientY; tStartAt = performance.now();
+		swiped = false;
+	}, { passive: true });
+	f.field.addEventListener('pointerup', (e) => {
+		if (e.pointerType === 'mouse') return;
+		const dx = e.clientX - tStartX;
+		const dy = e.clientY - tStartY;
+		const fast = performance.now() - tStartAt < 900;
+		if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15 && fast) {
+			swiped = true;
+			step(f, dx < 0 ? 1 : -1);
+			window.setTimeout(() => { swiped = false; }, 80);
+		}
+	}, { passive: true });
 
 	// 拖动 / 鼠标移动 → 视差（不再整盘旋转、不再吸附）
 	let dragging = false;

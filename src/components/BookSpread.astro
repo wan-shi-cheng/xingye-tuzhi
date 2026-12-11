@@ -288,6 +288,11 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 						))}
 					</ol>
 				</div>
+				<!-- 手机专用入口：窄屏没有悬浮按钮的位置（会压住目录），
+				     入口落到目录末尾，占整行，手指好按。桌面隐藏。 -->
+				<a class="bk-flip-mobile" href="#stars-view" data-flip>
+					翻开这一页 <span aria-hidden="true">→</span>
+				</a>
 				<footer class="bk-page-foot">
 					<span>按序号 · 由近及远</span>
 					<span class="bk-foot-mark">❖</span>

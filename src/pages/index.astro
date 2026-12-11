@@ -19,9 +19,11 @@ const allPosts = posts.map((p) => ({
 <html lang="zh-CN">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<!-- 直达星野不走开场：不加 boot，避免暗场在首帧闪一下 -->
+		<!-- 直达星野与手机端都不走开场：不加 boot，避免暗场在首帧闪一下 -->
 		<script is:inline>
-			if (location.hash !== '#stars-view') document.documentElement.classList.add('boot', 'book-animating');
+			if (location.hash !== '#stars-view' && !window.matchMedia('(max-width: 820px)').matches) {
+				document.documentElement.classList.add('boot', 'book-animating');
+			}
 		</script>
 	</head>
 	<body class="book-page">

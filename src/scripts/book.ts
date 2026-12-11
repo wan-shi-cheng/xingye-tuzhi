@@ -26,6 +26,8 @@ let hasPushed = false;   // 本次会话是否压入过 stars 历史记录
 let lastTocFocus: HTMLElement | null = null;
 
 const root = () => document.body;
+// 与 CSS 的 `@media (max-width: 820px)` 对齐：窄屏不加载 3D、不播开场
+const PHONE = window.matchMedia('(max-width: 820px)');
 
 function stateFromHash(): View {
 	return location.hash === HASH.stars ? 'stars' : 'toc';
@@ -171,6 +173,12 @@ function init(): void {
 		window.__starMist?.showStatic();
 		// 直达路径不走 applyView，这里单独把相机推到星空、封面退场
 		getBookScene().then((sc) => sc?.setView('stars', true));
+	} else if (PHONE.matches) {
+		// 手机没有书本开场：窄屏是「序言卡 + 目录卡」，封面与翻页页片都不参与。
+		// 直接落终态，省掉 3D 分包与 2.9s 开场。
+		document.documentElement.classList.add('boot-done');
+		opened = true;
+		window.__starMist?.deactivate();
 	} else {
 		window.__starMist?.deactivate();
 		// 开场由 3D 封面承担：先等场景就绪再起时间轴（最多等 900ms）。
@@ -184,6 +192,11 @@ function init(): void {
 	const turn = document.getElementById('turn-page');
 	const backBtn = document.getElementById('back-to-toc');
 	if (turn) turn.addEventListener('click', (e) => { e.preventDefault(); flip(); });
+	// 窄屏入口在目录末尾（占整行，不压字），与桌面悬浮按钮同一行为
+	document.querySelectorAll<HTMLAnchorElement>('[data-flip]').forEach((el) => {
+		if (el.id === 'turn-page') return;
+		el.addEventListener('click', (e) => { e.preventDefault(); flip(); });
+	});
 	if (backBtn) backBtn.addEventListener('click', (e) => { e.preventDefault(); back(); });
 
 	initCoverParallax();
