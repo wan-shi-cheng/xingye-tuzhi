@@ -582,7 +582,7 @@ html:not(.js) .theme-toggle { display: none; }
 .star-node.is-selected .star-core { box-shadow: 0 0 10px 3px var(--cream), 0 0 28px 9px var(--signal), 0 0 60px 20px rgba(74,128,184,.6); }
 .star-node.is-selected .star-card { border-color: var(--signal); }
 
-@media (max-width: 820px) {
+@media (max-width: 680px) {
 	.star-dust:nth-child(n + 18) { display: none; }
 	.star-field { aspect-ratio: 4 / 5; min-height: 420px; }
 }
@@ -940,12 +940,13 @@ html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exit
 .outer-section h2 { font-size: 1.35rem; margin: 0 0 1rem; }
 .outer-section p { color: var(--text-dim); line-height: 1.9; }
 
-/* ---------- 响应式：≤820 不再做「一本书」，改做两张卡 ----------
-   390px 上「摊开双页」没有意义：中缝消失、翻页页片被隐藏、序言与目录堆成两屏，
-   书壳里的双页封面还从纸边露出来。移动端换成语义更准的版式：
-   序言卡（书名 / 引子 / 署名）+ 目录卡（可点列表 / 整行入口），书只在平板以上出现。
+/* ---------- 响应式：≤680 不再做「一本书」，改做两张卡 ----------
+   680 以下（手机竖屏：390 / 430）「摊开双页」没有意义：中缝消失、翻页页片被隐藏、
+   序言与目录堆成两屏，书壳里的双页封面还从纸边露出来。窄屏换成语义更准的版式：
+   序言卡（书名 / 引子 / 署名）+ 目录卡（可点列表 / 整行入口）。
+   681 以上（含 iPad 竖屏 768、横屏 1024）仍是摊开的书。
    桌面规则一律不动，全部收在这个断点内。 */
-@media (max-width: 820px) {
+@media (max-width: 680px) {
 	body.book-page {
 		overflow-x: hidden; overflow-y: auto;
 		/* 卡片浮在同一片晨光天空上，3D 场景在手机上不加载（由 book-scene 直接返回） */

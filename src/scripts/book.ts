@@ -8,6 +8,7 @@
 import { initStarMist } from './star-mist';
 import { createBookTimeline, type BookTimeline } from './book-timeline';
 import { getBookScene } from './book-scene';
+import { PHONE_MQ } from '../utils/viewport';
 
 // window.__starMist 的类型由 star-mist.ts 导出的 MistAPI 经 `declare global` 统一提供，
 // 此处不再重复声明 —— 同名属性若给出两种不同类型会触发 TS2717（esbuild 不做类型检查才没暴露）。
@@ -26,8 +27,8 @@ let hasPushed = false;   // 本次会话是否压入过 stars 历史记录
 let lastTocFocus: HTMLElement | null = null;
 
 const root = () => document.body;
-// 与 CSS 的 `@media (max-width: 820px)` 对齐：窄屏不加载 3D、不播开场
-const PHONE = window.matchMedia('(max-width: 820px)');
+// 与 CSS 的 `@media (max-width: 680px)` 对齐（断点见 utils/viewport）：窄屏不加载 3D、不播开场
+const PHONE = window.matchMedia(PHONE_MQ);
 
 function stateFromHash(): View {
 	return location.hash === HASH.stars ? 'stars' : 'toc';

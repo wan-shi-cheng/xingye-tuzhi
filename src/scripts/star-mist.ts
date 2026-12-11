@@ -8,6 +8,8 @@
 // 避免浅色主题下 hardcoded 蓝粒子落在浅底几乎不可见。
 // 画布仅在星盘态激活；减少动效偏好直接跳过粒子，星野由 SSR 静态呈现。
 
+import { PHONE_MAX } from '../utils/viewport';
+
 type RGB = [number, number, number];
 
 type Particle = {
@@ -119,7 +121,7 @@ class StarMist implements MistAPI {
 
 	private build(): void {
 		this.readTargets();
-		const narrow = this.w < 820;
+		const narrow = this.w < PHONE_MAX;
 		const total = narrow ? 90 : 220; // 更密粒子
 		const sparkCount = Math.min(this.targets.length * 12 + 30, Math.floor(total * 0.62));
 		const g = this.gutter;

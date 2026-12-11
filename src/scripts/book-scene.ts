@@ -12,8 +12,9 @@
 // 时序不在这里：开场 / 翻页的节奏仍由 book-timeline.ts 的一条时间轴驱动，
 // 这里只提供 setCover() / setView() 两个接口，接收「此刻该是什么状态」。
 
-type Vec3 = [number, number, number];
+import { isPhone } from '../utils/viewport';
 
+type Vec3 = [number, number, number];
 export type BookSceneAPI = {
 	setCover: (angleDeg: number, visible: boolean) => void;
 	setView: (view: 'toc' | 'stars', instant?: boolean) => void;
@@ -34,7 +35,7 @@ let booting: Promise<BookSceneAPI | null> | null = null;
 export function getBookScene(): Promise<BookSceneAPI | null> {
 	// 手机端不加载 three（725KB + WebGL）：窄屏版式是两张卡 + 静态晨光天空，
 	// 星野页改用 .bk-deepspace 的 CSS 深空。首次调用时就按视口定，旋转不重载。
-	if (window.matchMedia('(max-width: 820px)').matches) return Promise.resolve(null);
+	if (isPhone()) return Promise.resolve(null);
 	if (!booting) booting = create();
 	return booting;
 }
