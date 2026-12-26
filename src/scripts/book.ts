@@ -175,7 +175,7 @@ function init(): void {
 		// 直达路径不走 applyView，这里单独把相机推到星空、封面退场
 		getBookScene().then((sc) => sc?.setView('stars', true));
 	} else if (PHONE.matches) {
-		// 手机没有书本开场：窄屏是「序言卡 + 目录卡」，封面与翻页页片都不参与。
+		// 手机没有书本开场：窄屏首页只展示目录，封面与翻页页片都不参与。
 		// 直接落终态，省掉 3D 分包与 2.9s 开场。
 		document.documentElement.classList.add('boot-done');
 		opened = true;

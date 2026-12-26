@@ -464,6 +464,13 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 @media (max-width: 720px) {
 	.art-paper { box-shadow: none; }
 	.art-body h2 { font-size: 1.34em; }
+	/* 宽表格在窄屏内横向滚动，不把整页撑宽（此前表格把移动端视口撑到 586px） */
+	.art-body table {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
 }
 
 /* ============================================================
@@ -759,6 +766,7 @@ body.book-3d .bk-starmap-glow { display: none; }
 }
 .bk-page-head, .bk-page-foot { display: flex; align-items: center; justify-content: space-between; }
 .bk-kicker { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; letter-spacing: 0.24em; color: var(--ink-faint); }
+.bk-mobile-only { display: none; }   /* 仅手机端目录页眉显示书名，桌面沿用「目录 · 卷目」 */
 .bk-folio { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--ink-faint); }
 .bk-page-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(27,58,75,.1); font-size: 0.72rem; color: var(--ink-faint); }
 .bk-foot-mark { color: var(--signal); }
@@ -1014,16 +1022,15 @@ html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exit
 .outer-section h2 { font-size: 1.35rem; margin: 0 0 1rem; }
 .outer-section p { color: var(--text-dim); line-height: 1.9; }
 
-/* ---------- 响应式：≤680 不再做「一本书」，改做两张卡 ----------
+/* ---------- 响应式：≤680 首页只展示目录 ----------
    680 以下（手机竖屏：390 / 430）「摊开双页」没有意义：中缝消失、翻页页片被隐藏、
-   序言与目录堆成两屏，书壳里的双页封面还从纸边露出来。窄屏换成语义更准的版式：
-   序言卡（书名 / 引子 / 署名）+ 目录卡（可点列表 / 整行入口）。
-   681 以上（含 iPad 竖屏 768、横屏 1024）仍是摊开的书。
-   桌面规则一律不动，全部收在这个断点内。 */
+   序言与目录堆成两屏。手机端直接隐去卷首序言卡，目录卡就是首页本身：
+   页眉带书名识别，单列可点目录 + 末尾整行星野入口，底部留书外链接。
+   681 以上（含 iPad 竖屏 768、横屏 1024）仍是摊开的书，桌面规则一律不动。 */
 @media (max-width: 680px) {
 	body.book-page {
 		overflow-x: hidden; overflow-y: auto;
-		/* 卡片浮在同一片晨光天空上，3D 场景在手机上不加载（由 book-scene 直接返回） */
+		/* 目录卡浮在同一片晨光天空上，3D 场景在手机上不加载（由 book-scene 直接返回） */
 		background: linear-gradient(180deg, #d9e9fb 0%, #e6f2fd 38%, #f2f9ff 78%, #ffffff 100%);
 		background-attachment: scroll;
 	}
@@ -1033,37 +1040,43 @@ html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exit
 		perspective: none;
 	}
 	.bk-spread {
-		display: flex; flex-direction: column; gap: 12px;
+		display: flex; flex-direction: column;
 		width: 100%; max-width: none; height: auto; margin: 0; padding: 0 12px;
 		transform: none;
 	}
-	.bk-page { border-radius: 14px; overflow: hidden; }
-	.bk-page-left, .bk-page-right {
-		border-radius: 14px;
-		box-shadow: 0 14px 30px -20px rgba(6,18,32,.5);
+	/* 首页只展示目录：卷首序言与中缝 / 翻页页片一并退场 */
+	.bk-page-left, .bk-gutter, .bk-turn-leaf { display: none; }
+	.bk-page-right {
+		border-radius: 16px;
+		box-shadow: 0 16px 40px -24px rgba(6,18,32,.45);
 	}
 	.bk-page::after { opacity: .6; }
-	.bk-page-inner { height: auto; min-height: 0; padding: 22px 20px 16px; }
-	.bk-gutter, .bk-turn-leaf { display: none; }
-
-	/* 序言卡：390 宽下标题不能折成四行 */
-	.bk-prologue-title { font-size: clamp(2.05rem, 8.6vw, 2.6rem); line-height: 1.18; }
-	.bk-prologue-body { font-size: .95rem; }
-	.bk-prologue-hint { font-size: .86rem; }
+	/* 覆盖桌面 .bk-page-inner-toc 的左侧大缩进，左右留白对称 */
+	.bk-page-inner-toc { height: auto; min-height: 0; padding: 22px 20px 16px; }
+	.bk-mobile-only { display: inline; }
+	.bk-desktop-only { display: none; }
+	.bk-kicker { font-size: .72rem; letter-spacing: .12em; }
+	.bk-page-head { padding-right: 42px; }   /* 给右上角主题按钮让位 */
 	.bk-page-foot { font-size: .68rem; }
 
-	/* 目录卡：行高压紧，一屏扫到更多条目 */
-	.bk-toc-scroll { max-height: none; overflow: visible; margin: .9rem 0 0; padding-right: 0; }
-	.bk-toc li { padding: .48rem 0; }
-	.bk-toc-row { gap: .55rem; }
-	.bk-toc-title { font-size: .95rem; line-height: 1.45; }
-	.bk-toc-date { margin: .16rem 0 0 1.9rem; font-size: .68rem; }
+	/* 目录卡：窄屏收起点线把宽度让给标题，行高与触控热区放大 */
+	.bk-toc-scroll { max-height: none; overflow: visible; margin: .85rem 0 0; padding-right: 0; }
+	.bk-toc li { position: relative; padding: .68rem 0; }
+	.bk-toc li:last-child { border-bottom: 0; }   /* 末条不再与入口分隔线叠成双虚线 */
+	.bk-toc-row { gap: .6rem; }
+	/* 整条（含日期与上下留白）都是点击区：单行标题的链接本身只有 28px 高，手指难按 */
+	.bk-toc-row::after { content: ''; position: absolute; inset: 0; }
+	.bk-toc-no { font-size: .76rem; }
+	/* 窄屏右侧页码与左侧序号内容相同，纯重复信息，去掉后把宽度让给标题 */
+	.bk-toc-dots, .bk-toc-page { display: none; }
+	.bk-toc-title { flex: 1 1 auto; font-size: .98rem; line-height: 1.5; }
+	.bk-toc-date { margin: .22rem 0 0 1.85rem; font-size: .72rem; }
 
 	/* 入口：不再悬浮压字，落到目录末尾占整行 */
 	.bk-flip { display: none; }
 	.bk-flip-mobile {
 		display: flex; align-items: center; justify-content: center; gap: .4rem;
-		margin: 1rem 0 .2rem; padding: .95rem 0 .35rem;
+		margin: 1rem 0 .2rem; padding: 1rem 0 .45rem;
 		border-top: 1px dashed rgba(27,58,75,.2);
 		color: var(--signal); text-decoration: none; font-size: .95rem; letter-spacing: .02em;
 	}
@@ -1075,9 +1088,10 @@ html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exit
 	.bk-return { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 12px; }
 	/* 书外链接压到屏幕底部，别在半空留一大片空天空 */
 	.bk-exits {
-		position: static; margin: auto 0 0; padding: 18px 16px 0;
+		position: static; margin: auto 0 0; padding: 14px 16px 0;
 		flex-wrap: wrap; row-gap: .35rem;
 	}
+	.bk-exits a { padding: .5rem .6rem; font-size: .82rem; }
 
 	/* 星野：书页不占位（此前 opacity:0 仍占 1055px，星图被挤到视口之外），
 	   星图改为固定铺满视口，星场自己撑开 */
@@ -1088,8 +1102,6 @@ html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exit
 	   选择器要带 body.book-page —— book-cover.css 在另一个样式文件里，
 	   同权重的 .bkcv-stage{display:grid} 会按加载顺序把它盖掉。 */
 	body.book-page .bkcv-stage { display: none; }
-	/* 主题按钮固定在右上角，页眉右端的页码要给它让位 */
-	.bk-page-head { padding-right: 42px; }
 	.bk-starmap {
 		position: fixed; inset: 0; width: 100%; height: 100svh;
 		margin: 0; transform: none;
