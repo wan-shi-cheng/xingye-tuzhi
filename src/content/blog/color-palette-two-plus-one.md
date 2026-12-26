@@ -34,11 +34,7 @@ pubDate: '2026-12-20'
 
 ### 1. Wag · 海边宠物品牌：红色只给飞盘
 
-<div style="display:flex;height:38px;border-radius:4px;overflow:hidden;margin:1.2em 0 0.6em;box-shadow:0 1px 3px rgba(27,58,75,.12);">
-  <span style="flex:6;background:#06243E;"></span>
-  <span style="flex:3;background:#6998C3;"></span>
-  <span style="flex:1;background:#DD1F13;"></span>
-</div>
+<div class="swatch" style="--sw-1:#06243E;--sw-2:#6998C3;--sw-3:#DD1F13"><i></i><i></i><i></i></div>
 
 埃及蓝 `#06243E` 作底，像退潮后的深海；石板蓝 `#6998C3` 铺开浪花和天空。两个蓝拉开明度，把"海边"这件事说得安静又干净。然后——绯红 `#DD1F13` 只出现在飞盘上。
 
@@ -46,11 +42,7 @@ pubDate: '2026-12-20'
 
 ### 2. Posy · 花店品牌：粉色只给花瓣和 Logo
 
-<div style="display:flex;height:38px;border-radius:4px;overflow:hidden;margin:1.2em 0 0.6em;box-shadow:0 1px 3px rgba(27,58,75,.12);">
-  <span style="flex:6;background:#E1DCD0;"></span>
-  <span style="flex:3;background:#484029;"></span>
-  <span style="flex:1;background:#F271B4;"></span>
-</div>
+<div class="swatch" style="--sw-1:#E1DCD0;--sw-2:#484029;--sw-3:#F271B4"><i></i><i></i><i></i></div>
 
 柔沙色 `#E1DCD0` 是大面积的底，像包花用的牛皮纸；摩卡绿 `#484029` 压住枝叶和字体，给整张图一个沉得住的骨架。这两个颜色都很"低饱和"，几乎不抢眼——于是西瓜粉 `#F271B4` 一出现，花瓣和 Logo 就同时亮了。
 
@@ -58,11 +50,7 @@ pubDate: '2026-12-20'
 
 ### 3. Momo · 冰淇淋品牌：蓝色只给勺子和遮阳凳
 
-<div style="display:flex;height:38px;border-radius:4px;overflow:hidden;margin:1.2em 0 0.6em;box-shadow:0 1px 3px rgba(27,58,75,.12);">
-  <span style="flex:6;background:#E4C7D1;"></span>
-  <span style="flex:3;background:#9A497C;"></span>
-  <span style="flex:1;background:#3CA8F3;"></span>
-</div>
+<div class="swatch" style="--sw-1:#E4C7D1;--sw-2:#9A497C;--sw-3:#3CA8F3"><i></i><i></i><i></i></div>
 
 火烈鸟粉 `#E4C7D1` 铺底，李子粉 `#9A497C` 收边——整张画面是甜的、软的、偏暖的。在这种情况下，电光蓝 `#3CA8F3` 是彻底的"外来者"：它冷、它亮、它和周围的粉色没有任何亲缘关系。
 
@@ -70,11 +58,7 @@ pubDate: '2026-12-20'
 
 ### 4. VALLON · 滑雪品牌：橙色只给雪服和雪镜
 
-<div style="display:flex;height:38px;border-radius:4px;overflow:hidden;margin:1.2em 0 0.6em;box-shadow:0 1px 3px rgba(27,58,75,.12);">
-  <span style="flex:6;background:#8DBFE2;"></span>
-  <span style="flex:3;background:#0D2441;"></span>
-  <span style="flex:1;background:#F35E5E;"></span>
-</div>
+<div class="swatch" style="--sw-1:#8DBFE2;--sw-2:#0D2441;--sw-3:#F35E5E"><i></i><i></i><i></i></div>
 
 柔蓝 `#8DBFE2` 是雪天和远山，午夜深蓝 `#0D2441` 是阴影和装备的暗部——滑雪场的冷，被这两个蓝说得明明白白。珊瑚橙 `#F35E5E` 则只给雪服和雪镜。
 
@@ -82,11 +66,7 @@ pubDate: '2026-12-20'
 
 ### 5. Luma · 复古气泡水品牌：黄油黄只给柠檬和星芒
 
-<div style="display:flex;height:38px;border-radius:4px;overflow:hidden;margin:1.2em 0 0.6em;box-shadow:0 1px 3px rgba(27,58,75,.12);">
-  <span style="flex:6;background:#EAE1C6;"></span>
-  <span style="flex:3;background:#530829;"></span>
-  <span style="flex:1;background:#F0C400;"></span>
-</div>
+<div class="swatch" style="--sw-1:#EAE1C6;--sw-2:#530829;--sw-3:#F0C400"><i></i><i></i><i></i></div>
 
 浅松米色 `#EAE1C6` 做旧纸底，深勃艮第红 `#530829` 撑住标签和字体，复古的气质已经立住了。黄油黄 `#F0C400` 只给柠檬和星芒——一实一虚，正好是这瓶汽水的两种味道：入口的果香，和开瓶时那点闪。
 
@@ -138,11 +118,7 @@ Donaldson 那句"强调色不超过整幅作品的 10%"是我见过最直白的�
 
 Spotify 是最干净的例子：
 
-<div style="display:flex;height:38px;border-radius:4px;overflow:hidden;margin:1.2em 0 0.6em;box-shadow:0 1px 3px rgba(27,58,75,.12);">
-  <span style="flex:6;background:#191414;"></span>
-  <span style="flex:3;background:#FFFFFF;"></span>
-  <span style="flex:1;background:#1DB954;"></span>
-</div>
+<div class="swatch" style="--sw-1:#191414;--sw-2:#FFFFFF;--sw-3:#1DB954"><i></i><i></i><i></i></div>
 
 黑场 + 一点绿。绿色几乎从来不做背景，它只负责告诉你"这里可以点"。这点非常关键：**点睛色的面积小，是因为它的职责是标记，不是铺设。**
 

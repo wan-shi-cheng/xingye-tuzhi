@@ -12,11 +12,13 @@
 // 时序不在这里：开场 / 翻页的节奏仍由 book-timeline.ts 的一条时间轴驱动，
 // 这里只提供 setCover() / setView() 两个接口，接收「此刻该是什么状态」。
 
+import { AUTHOR } from '../consts';
 import { isPhone } from '../utils/viewport';
 
 type Vec3 = [number, number, number];
 export type BookSceneAPI = {
-	setCover: (angleDeg: number, visible: boolean) => void;
+	// 返回封面自由缘投影到屏幕的 x 像素，供右页 clip-path 精确揭开
+	setCover: (angleDeg: number, visible: boolean) => number;
 	setView: (view: 'toc' | 'stars', instant?: boolean) => void;
 	reset: () => void;
 };
@@ -77,22 +79,57 @@ async function create(): Promise<BookSceneAPI | null> {
 		return { c, ctx: c.getContext('2d')! };
 	};
 
-	// 深空：中心偏亮的星云底，四周压暗（压在场景最里层）
+	// 深空：偏紫近黑底（JWST Carina「Star Field」#0c0f1f），非传统天文馆海军蓝。
+	// 左上电离冷云、右下尘埃暖云、一条斜向暗尘带切割出前后景，星点按波长分冷暖。
 	function skyTexture() {
 		const { c, ctx } = C(1024, 640);
-		const g = ctx.createRadialGradient(512, 300, 20, 512, 300, 620);
-		g.addColorStop(0, '#12324c');
-		g.addColorStop(0.38, '#0a1e2f');
-		g.addColorStop(0.72, '#061320');
-		g.addColorStop(1, '#02080e');
+		const g = ctx.createRadialGradient(512, 290, 20, 512, 290, 640);
+		g.addColorStop(0, '#131637');
+		g.addColorStop(0.42, '#0c0f1f');
+		g.addColorStop(0.78, '#080a16');
+		g.addColorStop(1, '#04050c');
 		ctx.fillStyle = g;
 		ctx.fillRect(0, 0, 1024, 640);
-		// 星点：小、密、亮度分层
+
+		// 短波电离气体：偏左上，冷青蓝
+		const ion = ctx.createRadialGradient(330, 220, 10, 330, 220, 420);
+		ion.addColorStop(0, 'rgba(79, 127, 196, 0.18)');
+		ion.addColorStop(0.6, 'rgba(111, 179, 184, 0.05)');
+		ion.addColorStop(1, 'rgba(79, 127, 196, 0)');
+		ctx.fillStyle = ion;
+		ctx.fillRect(0, 0, 1024, 640);
+
+		// 长波星际尘埃：偏右下边缘，窄亮边而非大面积闷棕
+		const dust = ctx.createRadialGradient(820, 460, 10, 820, 460, 280);
+		dust.addColorStop(0, 'rgba(224, 154, 82, 0.13)');
+		dust.addColorStop(0.45, 'rgba(168, 86, 47, 0.04)');
+		dust.addColorStop(1, 'rgba(168, 86, 47, 0)');
+		ctx.fillStyle = dust;
+		ctx.fillRect(0, 0, 1024, 640);
+
+		// 暗尘带：斜向近黑遮挡，让画面读作观测图而非均匀铺满的渐变壁纸
+		ctx.save();
+		ctx.translate(512, 320);
+		ctx.rotate(-0.42);
+		const lane = ctx.createLinearGradient(0, -130, 0, 130);
+		lane.addColorStop(0, 'rgba(4, 5, 12, 0)');
+		lane.addColorStop(0.45, 'rgba(4, 5, 12, 0.44)');
+		lane.addColorStop(0.55, 'rgba(4, 5, 12, 0.44)');
+		lane.addColorStop(1, 'rgba(4, 5, 12, 0)');
+		ctx.fillStyle = lane;
+		ctx.fillRect(-700, -130, 1400, 260);
+		ctx.restore();
+
+		// 星点：月白 70% / 电离青蓝 20% / 尘埃琥珀 10%；落在暗尘带内则压暗
 		for (let i = 0; i < 520; i++) {
 			const x = Math.random() * 1024, y = Math.random() * 640;
 			const r = Math.random() < 0.86 ? Math.random() * 0.9 + 0.35 : Math.random() * 1.7 + 1;
 			const a = 0.25 + Math.random() * 0.65;
-			ctx.fillStyle = `rgba(${224 + Math.random() * 30}, ${238}, ${255}, ${a.toFixed(2)})`;
+			const k = Math.random();
+			const tint = k < 0.70 ? '226,244,245' : k < 0.90 ? '127,168,220' : '224,154,82';
+			const dy = (x - 512) * 0.4078 + (y - 320) * 0.9131;
+			const dim = Math.abs(dy) < 70 ? 0.55 : 1;
+			ctx.fillStyle = `rgba(${tint}, ${(a * dim).toFixed(2)})`;
 			ctx.beginPath();
 			ctx.arc(x, y, r, 0, Math.PI * 2);
 			ctx.fill();
@@ -237,23 +274,41 @@ async function create(): Promise<BookSceneAPI | null> {
 		return new THREE.CanvasTexture(c);
 	}
 
-	// 封面：布面 + 烫印 + 徽记。竖排书名用逐字落笔，避免依赖中文字体度量。
+	// 封面：布面 + 盲压星图仪刻度 + 烫金徽记 + 竖排书名。
+	// 配色与构图和 book-cover.css 的 .bkcv-* 令牌同源：桌面 3D 与降级 CSS 是同一枚藏书票。
 	function coverTexture() {
 		const W = 1024, H = 1208;
+		const cx = W / 2;
 		const { c, ctx } = C(W, H);
 
-		// 布面底色：中心略亮，四周压深
+		// 布面底色：与 --bkcv-cloth / --bkcv-cloth-deep 同源，中心略亮、四周压深
 		const g = ctx.createLinearGradient(0, 0, W, H);
-		g.addColorStop(0, '#24405c');
-		g.addColorStop(0.45, '#1b3450');
-		g.addColorStop(1, '#122538');
+		g.addColorStop(0, '#356894');
+		g.addColorStop(0.58, '#1c3e5b');
+		g.addColorStop(1, '#0d2135');
 		ctx.fillStyle = g;
 		ctx.fillRect(0, 0, W, H);
 
-		// 织物噪点：用稀疏小点铺，不要逐像素遍历 150 万像素 ——
+		// 布纹：经纬交叉细线 + 稀疏纤维点，不用逐像素遍历 150 万像素 ——
 		// 在软件渲染（无头 / 无独显）下 getImageData 全图循环会直接卡死。
-		for (let i = 0; i < 2600; i++) {
-			ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.048)' : 'rgba(0,0,0,0.05)';
+		// 6px 间距在 1440 视口下约 2.4px，不产生摩尔纹；低对比远看是布、近看有经纬。
+		ctx.lineWidth = 1;
+		for (let y = 0; y < H; y += 6) {
+			ctx.strokeStyle = (y / 6) % 2 ? 'rgba(255,255,255,0.030)' : 'rgba(0,0,0,0.034)';
+			ctx.beginPath();
+			ctx.moveTo(0, y + 0.5);
+			ctx.lineTo(W, y + 0.5);
+			ctx.stroke();
+		}
+		for (let x = 0; x < W; x += 6) {
+			ctx.strokeStyle = (x / 6) % 2 ? 'rgba(0,0,0,0.026)' : 'rgba(255,255,255,0.022)';
+			ctx.beginPath();
+			ctx.moveTo(x + 0.5, 0);
+			ctx.lineTo(x + 0.5, H);
+			ctx.stroke();
+		}
+		for (let i = 0; i < 800; i++) {
+			ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)';
 			ctx.fillRect(Math.random() * W, Math.random() * H, 1.7, 1.7);
 		}
 
@@ -264,16 +319,59 @@ async function create(): Promise<BookSceneAPI | null> {
 		ctx.fillStyle = spine;
 		ctx.fillRect(0, 0, W * 0.12, H);
 
-		// 烫印细框
-		ctx.strokeStyle = 'rgba(206, 228, 250, 0.26)';
+		// 烫印细框：暖金，与 --bkcv-foil 同源
+		ctx.strokeStyle = 'rgba(232, 217, 138, 0.28)';
 		ctx.lineWidth = 2.5;
 		ctx.strokeRect(62, 62, W - 124, H - 124);
-		ctx.strokeStyle = 'rgba(206, 228, 250, 0.12)';
+		ctx.strokeStyle = 'rgba(232, 217, 138, 0.12)';
 		ctx.lineWidth = 1.2;
 		ctx.strokeRect(78, 78, W - 156, H - 156);
 
-		// 四芒星徽记
-		const cx = W / 2, cy = H * 0.30, R = 46;
+		// 盲压同心弧（星图仪刻度）：双描边错位 1px 模拟凹槽，掠射光下才显形
+		const cy = H * 0.27;
+		const rings = (dy: number, color: string, lw: number) => {
+			ctx.save();
+			ctx.translate(0, dy);
+			ctx.strokeStyle = color;
+			ctx.lineWidth = lw;
+			for (const r of [110, 150, 196, 240]) {
+				ctx.beginPath();
+				ctx.arc(cx, cy, r, 0, Math.PI * 2);
+				ctx.stroke();
+			}
+			ctx.setLineDash([2, 10]);
+			ctx.beginPath();
+			ctx.arc(cx, cy, 262, 0, Math.PI * 2);
+			ctx.stroke();
+			ctx.setLineDash([68, 22, 34, 26, 92, 18]);
+			ctx.beginPath();
+			ctx.arc(cx, cy, 218, 0, Math.PI * 2);
+			ctx.stroke();
+			ctx.setLineDash([]);
+			for (let k = 0; k < 8; k++) {
+				const a = (k * Math.PI) / 4;
+				ctx.beginPath();
+				ctx.moveTo(cx + Math.cos(a) * 242, cy + Math.sin(a) * 242);
+				ctx.lineTo(cx + Math.cos(a) * 264, cy + Math.sin(a) * 264);
+				ctx.stroke();
+			}
+			ctx.restore();
+		};
+		rings(1, 'rgba(168, 201, 232, 0.11)', 1.2);   // 下亮边
+		rings(-1, 'rgba(6, 18, 32, 0.48)', 1.4);      // 上暗边
+		for (const [x, y, r] of [
+			[cx, cy - 240, 3.2],
+			[cx + 196, cy - 113, 2.6],
+			[cx - 196, cy + 113, 2.6],
+		]) {
+			ctx.fillStyle = 'rgba(6, 18, 32, 0.55)';
+			ctx.beginPath();
+			ctx.arc(x, y, r, 0, Math.PI * 2);
+			ctx.fill();
+		}
+
+		// 四芒星徽记：暖金烫印，中心一颗嫩芽绿 = 全封面唯一点睛
+		const R = 46;
 		const star = (r: number, waist: number, fill: string) => {
 			ctx.beginPath();
 			ctx.moveTo(cx, cy - r);
@@ -285,23 +383,97 @@ async function create(): Promise<BookSceneAPI | null> {
 			ctx.fillStyle = fill;
 			ctx.fill();
 		};
-		star(R * 1.9, 0.10, 'rgba(206, 228, 250, 0.10)');
-		star(R, 0.14, 'rgba(232, 242, 252, 0.72)');
+		const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.4);
+		halo.addColorStop(0, 'rgba(232, 217, 138, 0.20)');
+		halo.addColorStop(0.45, 'rgba(232, 217, 138, 0.07)');
+		halo.addColorStop(1, 'rgba(232, 217, 138, 0)');
+		ctx.fillStyle = halo;
+		ctx.beginPath();
+		ctx.arc(cx, cy, R * 2.4, 0, Math.PI * 2);
+		ctx.fill();
+		star(R * 1.9, 0.10, 'rgba(232, 217, 138, 0.16)');
+		star(R, 0.14, 'rgba(255, 247, 196, 0.82)');
+		ctx.fillStyle = '#a8d98a';
+		ctx.beginPath();
+		ctx.arc(cx, cy, 2.6, 0, Math.PI * 2);
+		ctx.fill();
 
-		// 竖排书名
-		ctx.fillStyle = 'rgba(226, 239, 252, 0.86)';
+		// 竖排书名：紧贴徽记下缘（70px），暖金；逐字落笔，不依赖中文字体度量
+		ctx.fillStyle = 'rgba(255, 247, 196, 0.90)';
 		ctx.font = '600 74px "Songti SC", "SimSun", serif';
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
+		const firstY = cy + R + 70 + 37;
 		'星野图志'.split('').forEach((ch, i) => {
-			ctx.fillText(ch, cx, H * 0.46 + i * 96);
+			ctx.fillText(ch, cx, firstY + i * 92);
 		});
 
-		// 下部小字
+		// 藏书票注记：逐字排布，规避 ctx.letterSpacing 兼容问题
+		const spaced = (text: string, y: number, gap: number) => {
+			const chars = [...text];
+			const widths = chars.map((ch) => ctx.measureText(ch).width);
+			const total = widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
+			let x = cx - total / 2;
+			ctx.textAlign = 'left';
+			chars.forEach((ch, i) => {
+				ctx.fillText(ch, x, y);
+				x += widths[i] + gap;
+			});
+			ctx.textAlign = 'center';
+		};
+		ctx.fillStyle = 'rgba(232, 217, 138, 0.72)';
 		ctx.font = '400 22px ui-monospace, Consolas, monospace';
-		ctx.fillStyle = 'rgba(186, 212, 238, 0.5)';
-		ctx.letterSpacing = '8px';
-		ctx.fillText('EX LIBRIS · LIBER PRIMUS', cx, H * 0.80);
+		spaced(`${AUTHOR} · 著`, H * 0.76, 6);
+		spaced('EX LIBRIS · LIBER PRIMUS', H * 0.81, 8);
+
+		// 五相月相：与 CSS 兜底封面同源的星象注记
+		const moonY = H * 0.86;
+		const mx = (i: number) => cx + (i - 2) * 26;
+		ctx.strokeStyle = 'rgba(232, 217, 138, 0.55)';
+		ctx.fillStyle = 'rgba(232, 217, 138, 0.55)';
+		ctx.lineWidth = 1.2;
+		for (let i = 0; i < 5; i++) {
+			const x = mx(i);
+			ctx.beginPath();
+			if (i === 1 || i === 3) {
+				ctx.arc(x, moonY, 5, i === 1 ? Math.PI / 2 : -Math.PI / 2, i === 1 ? Math.PI * 1.5 : Math.PI / 2);
+				ctx.closePath();
+				ctx.fill();
+			} else {
+				ctx.arc(x, moonY, 5, 0, Math.PI * 2);
+				if (i === 2) ctx.fill(); else ctx.stroke();
+			}
+		}
+
+		// 四角压印角饰（盲压，不发亮）：与 CSS 兜底封面 .bkcv-corner 同源
+		const corner = (x: number, y: number, sx: number, sy: number) => {
+			ctx.save();
+			ctx.translate(x, y);
+			ctx.scale(sx, sy);
+			for (const [dy, color] of [[-1, 'rgba(6, 18, 32, 0.50)'], [1, 'rgba(168, 201, 232, 0.12)']] as const) {
+				ctx.strokeStyle = color;
+				ctx.lineWidth = 1.4;
+				ctx.beginPath();
+				ctx.moveTo(0, 28 + dy);
+				ctx.lineTo(0, dy);
+				ctx.lineTo(28, dy);
+				ctx.stroke();
+			}
+			ctx.restore();
+		};
+		corner(96, 96, 1, 1);
+		corner(W - 96, 96, -1, 1);
+		corner(96, H - 96, 1, -1);
+		corner(W - 96, H - 96, -1, -1);
+
+		// 下缘 1px 暖金书口边：把深蓝封面从同样偏暗的书案上托出来
+		const edge = ctx.createLinearGradient(62, 0, W - 62, 0);
+		edge.addColorStop(0, 'rgba(232, 217, 138, 0)');
+		edge.addColorStop(0.08, 'rgba(232, 217, 138, 0.72)');
+		edge.addColorStop(0.92, 'rgba(232, 217, 138, 0.72)');
+		edge.addColorStop(1, 'rgba(232, 217, 138, 0)');
+		ctx.fillStyle = edge;
+		ctx.fillRect(62, H - 2, W - 124, 1.5);
 
 		return new THREE.CanvasTexture(c);
 	}
@@ -336,6 +508,49 @@ async function create(): Promise<BookSceneAPI | null> {
 		return new THREE.CanvasTexture(c);
 	}
 
+	// 书口：层叠纸页 + 极淡的星图喷绘（对应 CSS .bkcv-edge-right / .bkcv-edge-bottom）
+	function pageEdgeTexture() {
+		const W = 256, H = 512;
+		const { c, ctx } = C(W, H);
+		const g = ctx.createLinearGradient(0, 0, 0, H);
+		g.addColorStop(0, '#d6e7f5');
+		g.addColorStop(0.5, '#b9d2e6');
+		g.addColorStop(1, '#8eafc9');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, 0, W, H);
+		for (let y = 0; y < H; y += 2) {
+			ctx.fillStyle = y % 4 ? 'rgba(30, 58, 84, 0.13)' : 'rgba(255, 255, 255, 0.16)';
+			ctx.fillRect(0, y, W, 1);
+		}
+		for (let i = 0; i < 46; i++) {
+			ctx.fillStyle = `rgba(30, 62, 92, ${(0.08 + Math.random() * 0.12).toFixed(2)})`;
+			ctx.beginPath();
+			ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.2 + 0.4, 0, Math.PI * 2);
+			ctx.fill();
+		}
+		return new THREE.CanvasTexture(c);
+	}
+
+	// 圆脊：深蓝布面 + 三道起脊凸起带 + 暖金细线（对应 CSS .bkcv-spine）
+	function spineTexture() {
+		const W = 128, H = 512;
+		const { c, ctx } = C(W, H);
+		const g = ctx.createLinearGradient(0, 0, W, 0);
+		g.addColorStop(0, '#0d2135');
+		g.addColorStop(0.38, '#2a5579');
+		g.addColorStop(0.62, '#356894');
+		g.addColorStop(1, '#122538');
+		ctx.fillStyle = g;
+		ctx.fillRect(0, 0, W, H);
+		for (const y of [0.11, 0.49, 0.87]) {
+			ctx.fillStyle = 'rgba(6, 18, 32, 0.45)';
+			ctx.fillRect(0, H * y - 3, W, 2);
+			ctx.fillStyle = 'rgba(232, 217, 138, 0.34)';
+			ctx.fillRect(0, H * y, W, 1.5);
+		}
+		return new THREE.CanvasTexture(c);
+	}
+
 	const tex = {
 		sky: skyTexture(),
 		skyWarm: skyWarmTexture(),
@@ -344,6 +559,8 @@ async function create(): Promise<BookSceneAPI | null> {
 		beam: beamTexture(),
 		cover: coverTexture(),
 		endleaf: endleafTexture(),
+		pageEdge: pageEdgeTexture(),
+		spine: spineTexture(),
 		clouds: [cloudTexture(1), cloudTexture(2), cloudTexture(3)],
 	};
 
@@ -351,7 +568,7 @@ async function create(): Promise<BookSceneAPI | null> {
 	// 晨光天空被推到近白、深空变成中蓝。贴图本来就是在 sRGB 下画的，标回去。
 	for (const t of [
 		tex.sky, tex.skyWarm, tex.arch, tex.desk, tex.beam, tex.cover, tex.endleaf,
-		...tex.clouds,
+		tex.pageEdge, tex.spine, ...tex.clouds,
 	]) {
 		t.colorSpace = THREE.SRGBColorSpace;
 	}
@@ -383,7 +600,8 @@ async function create(): Promise<BookSceneAPI | null> {
 	const cloudB = plane(tex.clouds[1], 13, 4.6, { z: -8.4, x: 6.0, y: 2.2, opacity: 0.7 });
 	const cloudC = plane(tex.clouds[2], 16, 5.6, { z: -7.6, x: -4.6, y: -4.2, opacity: 0.55 });
 	const beam = plane(tex.beam, 14, 18, { z: -12.2, x: -1.6, y: 1.6, opacity: 0.55 });
-	const desk = plane(tex.desk, 30, 8, { z: 1.2, y: -5.0, opacity: 0.95 });
+	// 书案必须落在封面之后（z < 0）：此前 z: 1.2 比封面更近，透明排序令木纹叠在封面下部
+	const desk = plane(tex.desk, 32, 8, { z: -0.5, y: -4.9, opacity: 0.95 });
 
 	// 封面页片：pivot 落在书脊（x=0），合拢时占右半页，翻开绕书脊向左转 176°
 	const coverTilt = new THREE.Group();
@@ -396,20 +614,49 @@ async function create(): Promise<BookSceneAPI | null> {
 	coverTilt.add(coverPivot);
 
 	const halfW = BOOK_W / 2;
+	const THICK = 0.18;             // 18px 书壳厚度，与 CSS --bkcv-thick 对齐
+	const pageEdgeMat = new THREE.MeshBasicMaterial({
+		map: tex.pageEdge, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+	});
 	const coverFront = new THREE.Mesh(
 		new THREE.PlaneGeometry(halfW, BOOK_H),
 		new THREE.MeshBasicMaterial({ map: tex.cover, transparent: true, opacity: 1, side: THREE.FrontSide }),
 	);
-	coverFront.position.set(halfW / 2, 0, 0.004);
+	coverFront.position.set(halfW / 2, 0, THICK / 2);
 
 	const coverBack = new THREE.Mesh(
 		new THREE.PlaneGeometry(halfW, BOOK_H),
 		new THREE.MeshBasicMaterial({ map: tex.endleaf, transparent: true, opacity: 1, side: THREE.FrontSide }),
 	);
-	coverBack.position.set(halfW / 2, 0, -0.004);
+	coverBack.position.set(halfW / 2, 0, -THICK / 2);
 	coverBack.rotation.y = Math.PI;
 
-	coverPivot.add(coverFront, coverBack);
+	// 右书口与下书口：层叠纸页，让封面成为有厚度的实体书而非薄片
+	const edgeRight = new THREE.Mesh(new THREE.PlaneGeometry(THICK, BOOK_H), pageEdgeMat);
+	edgeRight.position.set(halfW, 0, 0);
+	edgeRight.rotation.y = Math.PI / 2;
+
+	const edgeBottom = new THREE.Mesh(new THREE.PlaneGeometry(halfW, THICK), pageEdgeMat);
+	edgeBottom.position.set(halfW / 2, -BOOK_H / 2, 0);
+	edgeBottom.rotation.x = Math.PI / 2;
+
+	// 合拢态只有右半封面（书脊对齐摊开书的中缝），左半不补封底。
+	// 右半目录始终由同一份 CSS DOM 渲染，随封面翻起用 clip-path 逐帧揭开，
+	// 不再绘制第二份 3D 目录纹理 —— 全程单源，零交接、零重排、零闪烁。
+	const coverCase = new THREE.Group();
+	coverTilt.add(coverCase);
+
+	// 圆脊：朝前（+z）的半圆柱，固定在中缝（封面绕它翻动），与 CSS .bkcv-spine 同源
+	const spine = new THREE.Mesh(
+		new THREE.CylinderGeometry(THICK / 2, THICK / 2, BOOK_H, 16, 1, true, -Math.PI / 2, Math.PI),
+		new THREE.MeshBasicMaterial({ map: tex.spine, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+	);
+	spine.renderOrder = 3;
+	coverCase.add(spine);
+
+	// 固定绘制序：翻动封面(2) → 中缝圆脊(3)，避免透明排序逐帧翻转
+	coverFront.renderOrder = coverBack.renderOrder = edgeRight.renderOrder = edgeBottom.renderOrder = 2;
+	coverPivot.add(coverFront, coverBack, edgeRight, edgeBottom);
 
 	// 星尘与星云（翻开后才浮起）
 	const dustGroup = new THREE.Group();
@@ -435,31 +682,39 @@ async function create(): Promise<BookSceneAPI | null> {
 		dustGroup.add(pts);
 		dusts.push({ pts, base: opacity, phase, spin });
 	};
-	dustLayer(900, 26, 16, -1.0, 0.032, 0.85, 0xfff7d8, 0, 0.0048);
-	dustLayer(680, 22, 14, -4.0, 0.046, 0.5, 0xcfe4ff, 1.7, -0.0032);
-	dustLayer(460, 17, 11, -8.0, 0.066, 0.3, 0x9fc4e8, 3.1, 0.0020);
+	// 三层星尘按波长分色：近层月白、中层电离蓝、远层尘埃琥珀
+	dustLayer(900, 26, 16, -1.0, 0.032, 0.82, 0xe2f4f5, 0, 0.0048);
+	dustLayer(680, 22, 14, -4.0, 0.046, 0.46, 0x8ab8e0, 1.7, -0.0032);
+	dustLayer(460, 17, 11, -8.0, 0.066, 0.24, 0xe09a52, 3.1, 0.0020);
 
-	// 星云：三团柔光贴图，给星野厚度与远近。合并进本场景时曾漏掉这一层，
-	// 只剩星点时画面像屏幕脏了 —— 星野需要「雾」把点连成面。
-	const nebulaTex = (() => {
+	// 星云：冷 / 暖两套柔光贴图，把点连成面。分置对角形成斜向星云带，
+	// 避免三团同色蓝雾均匀铺满、退化为旧天文馆壁纸。
+	const makeNebulaTex = (core: string, mid: string, edge: string) => {
 		const s256 = 256;
 		const c = document.createElement('canvas');
 		c.width = c.height = s256;
 		const g2 = c.getContext('2d')!;
 		const rg = g2.createRadialGradient(s256 / 2, s256 / 2, 0, s256 / 2, s256 / 2, s256 / 2);
-		rg.addColorStop(0, 'rgba(190, 220, 255, 0.58)');
-		rg.addColorStop(0.40, 'rgba(96, 150, 215, 0.20)');
-		rg.addColorStop(1, 'rgba(40, 80, 140, 0)');
+		rg.addColorStop(0, core);
+		rg.addColorStop(0.40, mid);
+		rg.addColorStop(1, edge);
 		g2.fillStyle = rg;
 		g2.fillRect(0, 0, s256, s256);
 		return new THREE.CanvasTexture(c);
-	})();
+	};
+	const nebulaCold = makeNebulaTex(
+		'rgba(79, 127, 196, 0.48)', 'rgba(111, 179, 184, 0.16)', 'rgba(40, 60, 130, 0)',
+	);
+	const nebulaWarm = makeNebulaTex(
+		'rgba(242, 192, 106, 0.58)', 'rgba(224, 154, 82, 0.16)', 'rgba(90, 40, 30, 0)',
+	);
 
 	const nebulas: (import('three').Sprite & { userData: { base: number; phase: number; spin: number } })[] = [];
-	const addNebula = (x: number, y: number, z: number, scale: number, opacity: number, spin: number, phase: number) => {
+	const addNebula = (map: import('three').Texture, x: number, y: number, z: number,
+		scale: number, opacity: number, spin: number, phase: number, tint: number) => {
 		const mat = new THREE.SpriteMaterial({
-			map: nebulaTex, transparent: true, opacity,
-			depthWrite: false, blending: THREE.AdditiveBlending, color: 0x9ec8f0,
+			map, transparent: true, opacity,
+			depthWrite: false, blending: THREE.AdditiveBlending, color: tint,
 		});
 		const sp = new THREE.Sprite(mat) as typeof nebulas[number];
 		sp.position.set(x, y, z);
@@ -468,9 +723,9 @@ async function create(): Promise<BookSceneAPI | null> {
 		dustGroup.add(sp);
 		nebulas.push(sp);
 	};
-	addNebula(-3.4, 1.9, -5.5, 15, 0.50, 0.0009, 0.0);
-	addNebula(3.8, -1.6, -7.0, 19, 0.38, -0.0007, 2.2);
-	addNebula(0.4, 0.6, -9.5, 25, 0.26, 0.0005, 4.0);
+	addNebula(nebulaCold, -3.4, 1.9, -5.5, 15, 0.50, 0.0009, 0.0, 0xe8f4f8);
+	addNebula(nebulaWarm, 4.4, -2.2, -7.0, 11, 0.36, -0.0007, 2.2, 0xfff0dc);
+	addNebula(nebulaCold, 0.4, 0.6, -9.5, 25, 0.24, 0.0005, 4.0, 0xdce8f5);
 
 
 	// ---------- 状态 ----------
@@ -526,6 +781,7 @@ async function create(): Promise<BookSceneAPI | null> {
 		// 封面角度：由时间轴写入目标，这里线性跟随（时间轴本身已有缓动）
 		coverPivot.rotation.y = coverTarget * (Math.PI / 180);
 		coverPivot.visible = coverShown;
+		coverCase.visible = coverShown;
 
 		// 相机在书桌与星空之间推移
 		camMix += (camTarget - camMix) * 0.055;
@@ -602,12 +858,25 @@ async function create(): Promise<BookSceneAPI | null> {
 		setCover(angleDeg, visible) {
 			coverTarget = angleDeg;
 			coverShown = visible;
-			if (reduce) { coverPivot.rotation.y = angleDeg * (Math.PI / 180); coverPivot.visible = visible; renderer.render(scene, camera); }
+			const saved = coverPivot.rotation.y;
+			coverPivot.rotation.y = angleDeg * (Math.PI / 180);
+			coverFront.updateWorldMatrix(true, false);
+			camera.updateMatrixWorld();
+			// coverFront.matrixWorld 已含 position.x = halfW/2，故自由缘取局部 +halfW/2
+			const edge = new THREE.Vector3(halfW / 2, 0, THICK / 2)
+				.applyMatrix4(coverFront.matrixWorld)
+				.project(camera);
+			coverPivot.rotation.y = saved;
+			if (reduce) {
+				coverPivot.rotation.y = angleDeg * (Math.PI / 180);
+				coverPivot.visible = visible;
+				coverCase.visible = visible;
+				renderer.render(scene, camera);
+			}
+			return (edge.x + 1) * 0.5 * renderer.domElement.clientWidth;
 		},
 		setView(view, instant = false) {
 			camTarget = view === 'stars' ? 1 : 0;
-			// 进星空时封面退场（否则 -176° 翻到右半页会挡住星图）；回目录时重新出现
-			coverShown = view !== 'stars';
 			// 进星空时封面退场（否则 -176° 翻到右半页会挡住星图）；回目录时重新出现
 			coverShown = view !== 'stars';
 			if (instant || reduce) {

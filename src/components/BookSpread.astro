@@ -311,10 +311,6 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 	<!-- 星图态：书退远，星野从刚才那个空间的深处浮起 -->
 	<div class="bk-starmap" id="bk-starmap">
 		<div class="bk-starmap-glow" aria-hidden="true"></div>
-		<div class="bk-starmap-head">
-			<span class="bk-kicker">星 图 · 观象</span>
-			<span class="bk-starmap-sub">这些文章散落在星雾里，一闪一闪</span>
-		</div>
 		<div class="bk-starmap-body">
 			<StarDial posts={posts} label="全部文章星野" />
 		</div>
@@ -331,8 +327,7 @@ const folio = (i: number) => String(i + 1).padStart(2, '0');
 	<nav class="bk-exits" aria-label="书外页面">
 		<a href={url('/about')}>关于</a><span aria-hidden="true">·</span>
 		<a href={url('/now')}>此刻</a><span aria-hidden="true">·</span>
-		<a href={url('/terminal')}>终端</a><span aria-hidden="true">·</span>
-		<a href={url('/blog')}>全部文章</a>
+		<a href={url('/terminal')}>终端</a>
 	</nav>
 
 <!-- three.js 场景：星空 / 拱窗 / 流云 / 斜射天光 / 书案 / 封面页片 / 星尘。

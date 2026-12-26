@@ -65,6 +65,19 @@
 	--cover: #356894;
 	--cover-2: #234b6e;
 
+	/* — 波长星野令牌（专属深空，不随明暗主题切换）—
+	   按 JWST 分通道上色逻辑：短波冷（电离蓝 / 青）→ 长波暖（尘埃琥珀 / 锈），
+	   底为偏紫近黑而非传统天文馆海军蓝；月白做星点基准，嫩芽绿仅存星芒点睛。 */
+	--cosmos-void: #0c0f1f;
+	--cosmos-deep: #131637;
+	--cosmos-ion: #4f7fc4;
+	--cosmos-teal: #6fb3b8;
+	--cosmos-amber: #e09a52;
+	--cosmos-rust: #a8562f;
+	--cosmos-star: #e2f4f5;
+	--cosmos-white: #f7f7f2;
+	--cosmos-sprout: #a8d98a;
+
 	color-scheme: light;
 }
 
@@ -194,7 +207,6 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 	--art-quote-bar: #6699cc;
 	--art-code-bg: #f1f8ff;
 	--art-code-line: #d6e8fb;
-	--art-mark: rgba(255, 255, 204, 0.92);
 	--art-kicker: #2e5b85;
 	--art-scrim: rgba(239, 247, 255, 0.86);
 	--art-desk: #eff7ff;
@@ -211,7 +223,6 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 	--art-quote-bar: #4a80b8;
 	--art-code-bg: #10263a;
 	--art-code-line: rgba(168, 201, 232, 0.16);
-	--art-mark: rgba(232, 217, 138, 0.20);
 	--art-kicker: #8fc2f0;
 	--art-scrim: rgba(16, 38, 58, 0.86);
 	--art-desk: #0f2334;
@@ -327,9 +338,8 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 	height: 3px;
 	margin: 1.55rem 0 0;
 	border-radius: 2px;
-	background: linear-gradient(90deg, #4a80b8, #8fcf7a);
+	background: var(--signal);
 }
-:root[data-theme='dark'] .art-head-rule { background: linear-gradient(90deg, #4a80b8, #a8d98a); }
 
 /* — 正文：所有彩色退出，只剩墨色与呼吸 — */
 .art-body { color: var(--text); }
@@ -357,11 +367,10 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 }
 .art-body h3 { margin: 1.7em 0 0.6em; font-size: 1.14em; line-height: 1.5; font-weight: 700; color: var(--text); }
 .art-body h4 { margin: 1.4em 0 0.5em; font-size: 1em; font-weight: 700; color: var(--text); }
+/* 加粗只靠字重，不再铺黄底：点睛色退回框架层，正文保持纯墨色 */
 .art-body strong, .art-body b {
 	font-weight: 700;
 	color: var(--text);
-	background: linear-gradient(transparent 58%, var(--art-mark) 58%);
-	padding: 0 0.06em;
 }
 .art-body a {
 	color: var(--art-link);
@@ -428,6 +437,29 @@ hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 .art-body th, .art-body td { padding: 0.6em 0.7em; border-bottom: 1px solid var(--art-rule); text-align: left; }
 .art-body th { font-weight: 700; color: var(--text); background: var(--art-quote-bg); }
 .art-body img { border-radius: 3px; }
+
+/* — 配色色块条：内容色归内容令牌，不写死在文章里。
+   三组色由 --sw-1/2/3 注入（6:3:1 面积），深色主题统一降饱和压亮，
+   避免浅松米色一类高明度块在深纸面上变成亮斑。 — */
+.art-body .swatch {
+	display: flex;
+	height: 38px;
+	border-radius: 4px;
+	overflow: hidden;
+	margin: 1.2em 0 0.6em;
+	box-shadow: 0 1px 3px rgba(27, 58, 75, 0.12);
+}
+.art-body .swatch i { display: block; }
+.art-body .swatch i:nth-child(1) { flex: 6; background: var(--sw-1); }
+.art-body .swatch i:nth-child(2) { flex: 3; background: var(--sw-2); }
+.art-body .swatch i:nth-child(3) { flex: 1; background: var(--sw-3); }
+:root[data-theme='dark'] .art-body .swatch {
+	filter: saturate(0.78) brightness(0.82);
+	box-shadow: 0 0 0 1px rgba(168, 201, 232, 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+	.art-body .swatch { filter: none; }
+}
 
 @media (max-width: 720px) {
 	.art-paper { box-shadow: none; }
@@ -594,6 +626,42 @@ html:not(.js) .theme-toggle { display: none; }
 	.star-nebula, .star-dust-field { transition: none; }
 }
 
+/* ---------- 深空星野 · 波长配色（短波冷电离 / 长波暖尘埃） ----------
+   只在翻开后的深空态生效；/blog 浅底星野仍走上面的钢蓝奶油黄体系。
+   面积纪律：偏紫近黑底约 85%，冷青蓝与琥珀星云约 12%，月白星点约 2%，绿星芒不足 1%。 */
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-nebula {
+	/* 左上电离蓝、右下尘埃琥珀、中央青绿：斜向星云带，不铺满 */
+	background:
+		radial-gradient(ellipse 21.3% 20% at 33.75% 37.5%, rgba(79,127,196,.38), transparent 72%),
+		radial-gradient(ellipse 18.8% 25% at 65% 60%, rgba(224,154,82,.22), transparent 70%),
+		radial-gradient(ellipse 28.8% 27.5% at 51.25% 51.25%, rgba(111,179,184,.18), transparent 76%);
+}
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-dust {
+	box-shadow: 0 0 6px 1px rgba(111,179,184,.45);
+}
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-halo {
+	background: radial-gradient(circle,
+		rgba(226,244,245,.92) 0%, rgba(79,127,196,.52) 14%, rgba(111,179,184,.16) 38%, transparent 70%);
+}
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-core {
+	background: var(--cosmos-star);   /* 月白替奶油黄，与 JWST 星辉同源 */
+	box-shadow: 0 0 8px 2px rgba(226,244,245,.78),
+		0 0 22px 6px rgba(111,179,184,.62),
+		0 0 46px 14px rgba(79,127,196,.38);
+}
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-node.is-selected .star-core {
+	/* 选中星：暖金内芯 + 琥珀外晕，承接封面烫印 */
+	box-shadow: 0 0 10px 3px rgba(232,217,138,.85),
+		0 0 28px 9px rgba(224,154,82,.52),
+		0 0 60px 20px rgba(79,127,196,.38);
+}
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-flare::before {
+	background: linear-gradient(90deg, transparent, var(--cosmos-sprout), transparent);
+}
+:is(body[data-book-view='stars'], html:not(.js) #stars-view:target ~ .bk-book) .star-flare::after {
+	background: linear-gradient(0deg, transparent, var(--cosmos-sprout), transparent);
+}
+
 /* ============================================================
    书外星野独立页（/blog）—— 给星野一个舞台底
    ============================================================ */
@@ -623,7 +691,7 @@ body.book-page { overflow: hidden; }
 	position: absolute; inset: 0; z-index: 4;
 	opacity: 0; visibility: hidden; pointer-events: none;
 	background:
-		radial-gradient(ellipse 72% 64% at 50% 46%, #1c3f5b 0%, #112838 44%, #081521 100%);
+		radial-gradient(ellipse 72% 64% at 50% 46%, #131637 0%, #0c0f1f 44%, #060713 100%);
 	transition: opacity 1s ease, visibility 1s;
 }
 body[data-book-view='stars'] .bk-deepspace,
@@ -771,11 +839,8 @@ body.book-3d .bk-starmap-glow { display: none; }
 	transition: opacity .6s ease, transform .8s cubic-bezier(.2,.8,.2,1), visibility .6s;
 }
 .bk-starmap-glow { position: absolute; inset: 6% 8%; z-index: -1; border-radius: 50%;
-	background: radial-gradient(ellipse at 50% 45%, rgba(74,128,184,.26), rgba(12,38,58,.55) 72%, transparent 82%);
+	background: radial-gradient(ellipse at 50% 45%, rgba(79,127,196,.26), rgba(12,15,31,.62) 72%, transparent 82%);
 	filter: blur(10px); pointer-events: none; }
-.bk-starmap-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
-.bk-starmap-head .bk-kicker { color: var(--text-dim); }
-.bk-starmap-sub { font-size: 0.82rem; color: var(--text-faint); }
 /* 星野容器必须给星图一个确定的高度基准。
    注意中间还隔着一层 .gallery：星点的 top:xx% 是相对 .star-field 算的，
    而 .star-field 的包含块是 .gallery。若只撑开 body 不撑开 gallery，
@@ -791,22 +856,31 @@ body.book-3d .bk-starmap-glow { display: none; }
 
 /* 深空之上的一切：星图标题、信息卡、返回按钮统一走浅色系。
    不跟随站内明暗主题 —— 翻开后底下永远是深空，浅底深字在这里会糊成一片。 */
-body[data-book-view='stars'] .bk-starmap-head .bk-kicker { color: rgba(206,230,255,.66); }
-body[data-book-view='stars'] .bk-starmap-sub { color: rgba(176,206,238,.55); }
 body[data-book-view='stars'] .star-card {
-	background: rgba(12,32,48,.86);
-	border-color: rgba(140,190,235,.28);
+	background: rgba(10,12,28,.86);
+	border-color: rgba(111,179,184,.28);
 	box-shadow: 0 18px 40px -24px rgba(0,0,0,.9);
 	backdrop-filter: blur(10px);
 }
-body[data-book-view='stars'] .star-card-title { color: #eaf4ff; }
-body[data-book-view='stars'] .star-card-date { color: rgba(176,206,238,.62); }
-body[data-book-view='stars'] .star-card-open { color: #a8d98a; }
+body[data-book-view='stars'] .star-card-title { color: var(--cosmos-star); }
+body[data-book-view='stars'] .star-card-date { color: rgba(226,244,245,.58); }
+body[data-book-view='stars'] .star-card-open { color: var(--cosmos-sprout); }
 body[data-book-view='stars'] .star-node.is-selected .star-card { border-color: rgba(168,217,138,.5); }
 body[data-book-view='stars'] .bk-return {
-	color: #eaf4ff;
-	background: rgba(12,32,48,.74);
-	border-color: rgba(150,200,245,.42);
+	color: var(--cosmos-star);
+	background: rgba(10,12,28,.74);
+	border-color: rgba(111,179,184,.42);
+}
+/* 深空态主题开关随星野一起转暗，避免白圆按钮在深底上成为第二重心 */
+body[data-book-view='stars'] .theme-toggle.in-book {
+	color: var(--cosmos-star);
+	background: rgba(10,12,28,.74);
+	border-color: rgba(111,179,184,.42);
+}
+body[data-book-view='stars'] .theme-toggle.in-book .ico-sun { filter: grayscale(1) brightness(1.9); }
+body[data-book-view='stars'] .theme-toggle.in-book:hover {
+	border-color: rgba(111,179,184,.72);
+	box-shadow: 0 0 18px rgba(111,179,184,.32);
 }
 
 /* 星盘态：目录退场。翻开一页就该是另一页 —— 不透明度归零而不是只压暗，
@@ -1023,7 +1097,6 @@ html.boot.book-animating:not(.boot-done) .bk-exits { animation: bk-failsafe-exit
 	}
 	.bk-starmap-body { flex: 1; min-height: 0; }
 	.bk-starmap-body .star-field { aspect-ratio: auto; min-height: 0; }
-	.bk-starmap-head { margin-bottom: .1rem; }
 	/* 手指比鼠标粗：触控目标放到 48px（居中定位，视觉不位移） */
 	.star-node { width: 48px; height: 48px; }
 	.star-field { touch-action: pan-y; }
@@ -1083,3 +1156,18 @@ html.page-entering main { animation: page-enter 0.5s cubic-bezier(0.2, 0.7, 0.2,
 	.veil-disc, .veil-track span { animation: none; }
 	html.page-entering main { animation: none; }
 }
+
+/* ============================================================
+   键盘焦点态 · 全站统一（完整态补丁）
+   之前只有 .star-node 有 :focus-visible，其余可交互元素键盘走过不留痕。
+   这里用 :where() 把特异性压到最低，只补描边，不碰各元素已有的 hover。
+   ============================================================ */
+:where(.theme-toggle, .bk-toc-row, .bk-flip, .bk-flip-mobile, .bk-return,
+       .bk-exits a, .outer-nav a, .foot-links a, .social-links a,
+       .art-body a, .to-top, .foot-home):focus-visible {
+	outline: 2px solid var(--signal);
+	outline-offset: 3px;
+	border-radius: 3px;
+}
+/* 圆形按钮跟随自身圆角，不要被上面的 3px 拉方 */
+:where(.theme-toggle, .bk-flip, .bk-return):focus-visible { border-radius: 999px; }

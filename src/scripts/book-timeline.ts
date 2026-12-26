@@ -203,24 +203,39 @@ export function createBookTimeline(hooks: FlipHooks): BookTimeline {
 		// 3) 封面启封（1250–2450）：绕书脊 0 → -176°。
 		//    双面页片：0–90° 见布面烫印，90–176° 见背面环衬，全程可观测；
 		//    翻动中受光略暗、摊平后回升，封面绝不淡出或销毁。
+		//    右半目录始终由同一份 CSS DOM 渲染，用 clip-path 沿封面自由缘
+		//    逐帧揭开 —— 全程单源，没有「两份目录交接」造成的重排卡顿。
 		s.add(1250, 1200, (raw) => {
 			const p = easeInOutCubic(raw);
 			const deg = lerp(0, -176, p);
-			sceneApi?.setCover(deg, true);
+			const edgeX = sceneApi?.setCover(deg, true);
+			if (spread) {
+				spread.style.opacity = '1';
+				spread.style.boxShadow = 'none';
+				const left = spread.querySelector<HTMLElement>('.bk-page-left');
+				const right = spread.querySelector<HTMLElement>('.bk-page-right');
+				if (left) left.style.opacity = '0';
+				if (right && typeof edgeX === 'number') {
+					const rb = right.getBoundingClientRect();
+					const clip = clamp01((edgeX - rb.left) / Math.max(1, rb.width));
+					right.style.clipPath = `inset(0 0 0 ${(clip * 100).toFixed(2)}%)`;
+				}
+			}
 			if (!cover) return;
 			cover.style.transform = `rotateY(${deg.toFixed(2)}deg)`;
 			const dip = Math.sin(Math.PI * p);
 			cover.style.filter = `brightness(${(1 - 0.2 * dip).toFixed(3)})`;
 		});
 
-		// 4) 双页原地浮现（1700–2450）：与封面翻开后半段同步、同刻收束。
-		//    只做 opacity 0→1，不写 clip-path / transform / scale ——
-		//    纸页从头到尾保持 CSS 基础态的位置与角度，零位移、零裁切移动，
-		//    因此封面翻到位（2450ms）之后不会再出现任何「滑动 / 揭开 / 立起」的动作。
+		// 4) 左页与双页投影在封面翻至左侧时缓入（1700–2450）：
+		//    纸页零位移、零裁切，投影随左页进度渐显，避免合拢态双层阴影。
 		s.add(1700, 750, (raw) => {
 			const p = easeInOutCubic(raw);
 			if (!spread) return;
-			spread.style.opacity = p.toFixed(3);
+			const left = spread.querySelector<HTMLElement>('.bk-page-left');
+			if (left) left.style.opacity = p.toFixed(3);
+			spread.style.boxShadow =
+				`0 28px 62px rgba(6,18,32,${(0.4 * p).toFixed(3)}), 0 6px 18px rgba(6,18,32,${(0.3 * p).toFixed(3)})`;
 		});
 
 		// 5) 只淡出「暗场」：书本与封面本体常驻，开场层不再整层 opacity 归零
@@ -239,6 +254,11 @@ export function createBookTimeline(hooks: FlipHooks): BookTimeline {
 			if (veil) veil.style.removeProperty('opacity');
 			if (spread) {
 				spread.style.removeProperty('opacity');
+				spread.style.removeProperty('box-shadow');
+				for (const pg of spread.querySelectorAll<HTMLElement>('.bk-page-left, .bk-page-right')) {
+					pg.style.removeProperty('opacity');
+					pg.style.removeProperty('clip-path');
+				}
 				// 下面两项兼容旧内联残留：本版时间轴已不再写 transform / clip-path
 				spread.style.removeProperty('transform');
 				spread.style.removeProperty('clip-path');

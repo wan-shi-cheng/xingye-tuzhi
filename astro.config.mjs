@@ -17,6 +17,8 @@ const BASE = '/xingye-tuzhi';
 export default defineConfig({
 	site: SITE,
 	base: BASE,
+	// 关掉开发模式底部悬浮的 Astro Dev Toolbar：与博客内容无关，干扰阅读与视觉验收。
+	devToolbar: { enabled: false },
 	integrations: [mdx(), sitemap()],
 	// 项目不使用 astro:assets 的图片优化（图片都在 public/ 原样提供），
 	// 关掉 sharp 图像服务：构建不依赖平台原生二进制，CI 上不会因

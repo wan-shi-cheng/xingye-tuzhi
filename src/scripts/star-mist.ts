@@ -4,8 +4,8 @@
 //   spark —— 翻页时从书缝涌出，缓动收敛到各文章星的真实坐标（getBoundingClientRect），
 //            到位后淡出、星标点亮；返回目录时复用同一批粒子反向插值回流书缝。
 //   mist  —— 星盘态常驻的慢速雾粒，飘散在星野里。
-// 颜色读 CSS 变量 --signal，主题切换（wb:theme-change / data-theme 变更）时重取，
-// 避免浅色主题下 hardcoded 蓝粒子落在浅底几乎不可见。
+// 颜色读深空令牌 --cosmos-teal，主题切换（wb:theme-change / data-theme 变更）时重取；
+// 深空星野不随明暗主题变色，星雾与冷电离星云保持同源。
 // 画布仅在星盘态激活；减少动效偏好直接跳过粒子，星野由 SSR 静态呈现。
 
 import { PHONE_MAX } from '../utils/viewport';
@@ -36,7 +36,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 function readSignal(): RGB {
 	try {
-		const raw = getComputedStyle(document.documentElement).getPropertyValue('--signal').trim();
+		const raw = getComputedStyle(document.documentElement).getPropertyValue('--cosmos-teal').trim();
 		if (raw.startsWith('#')) {
 			let h = raw.slice(1);
 			if (h.length === 3) h = h.split('').map((c) => c + c).join('');
@@ -46,10 +46,10 @@ function readSignal(): RGB {
 		const m = raw.match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
 		if (m) return [+m[1], +m[2], +m[3]];
 	} catch { /* noop */ }
-	return [74, 128, 184];
+	return [111, 179, 184];
 }
 const rgba = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
-const WHITE: RGB = [255, 255, 204];
+const WHITE: RGB = [226, 244, 245];
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
